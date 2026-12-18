@@ -11,6 +11,7 @@ urlpatterns = [
     path('privacy/', privacy_view, name='privacy'),
     path('learn/', include('apps.learn.urls')),
     path('user/', include('apps.users.urls')),
+    path('api/v1/', include('apps.api.urls')),
     path('sw.js', service_worker_view, name='service-worker'),
     path('manifest.json', manifest_view, name='manifest'),
 ]

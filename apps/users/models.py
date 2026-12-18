@@ -39,6 +39,9 @@ class UserProfile(models.Model):
     streak_freezes_used = models.IntegerField(default=0)  # 0 to 3 per 30-day period
     freeze_period_start = models.DateField(null=True, blank=True)  # Tracks the 30-day period
 
+    # Learning progress (server-side source of truth for the mobile app)
+    total_xp = models.PositiveIntegerField(default=0)
+
     def __str__(self):
         return f"{self.user.username} Profile"
 

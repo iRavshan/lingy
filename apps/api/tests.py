@@ -1,0 +1,408 @@
+from django.contrib.auth.models import User
+from django.core.cache import cache
+from rest_framework.test import APITestCase
+
+from apps.learn.models import Lesson, LessonCompletion, Letter, Word
+
+PASSWORD = 'Kuchli-parol-2026'
+
+
+class ApiTestCase(APITestCase):
+    def setUp(self):
+        cache.clear()  # reset throttling between tests
+
+    def register(self, email='ali@example.com'):
+        res = self.client.post('/api/v1/auth/register/', {
+            'full_name': 'Ali Valiyev', 'email': email, 'password': PASSWORD,
+        }, format='json')
+        self.assertEqual(res.status_code, 201, res.content)
+        return res.json()
+
+    def auth(self, email='ali@example.com'):
+        data = self.register(email)
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + data['tokens']['access'])
+        return data
+
+
+class SeedContentTests(ApiTestCase):
+    def test_content_is_seeded(self):
+        self.assertEqual(Letter.objects.count(), 29)
+        self.assertEqual(Lesson.objects.count(), 18)
+        self.assertTrue(Word.objects.exclude(video='').exists())
+
+
+class AuthTests(ApiTestCase):
+    def test_register_returns_user_and_tokens(self):
+        data = self.register('Ali@Example.com')
+        self.assertEqual(data['user']['email'], 'ali@example.com')
+        self.assertEqual(data['user']['first_name'], 'Ali')
+        self.assertIn('access', data['tokens'])
+
+    def test_register_rejects_duplicate_and_weak_password(self):
+        self.register()
+        res = self.client.post('/api/v1/auth/register/', {
+            'full_name': 'X', 'email': 'ALI@example.com', 'password': PASSWORD}, format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('email', res.json())
+        res = self.client.post('/api/v1/auth/register/', {
+            'full_name': 'X', 'email': 'new@example.com', 'password': '123'}, format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("Parol kamida 8", str(res.json()))
+
+    def test_login_refresh_logout(self):
+        self.register()
+        res = self.client.post('/api/v1/auth/login/', {'email': 'ALI@example.com', 'password': PASSWORD}, format='json')
+        self.assertEqual(res.status_code, 200)
+        tokens = res.json()['tokens']
+
+        res = self.client.post('/api/v1/auth/login/', {'email': 'ali@example.com', 'password': 'wrong'}, format='json')
+        self.assertEqual(res.status_code, 400)
+
+        res = self.client.post('/api/v1/auth/token/refresh/', {'refresh': tokens['refresh']}, format='json')
+        self.assertEqual(res.status_code, 200)
+        new_refresh = res.json()['refresh']  # rotated
+
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + tokens['access'])
+        res = self.client.post('/api/v1/auth/logout/', {'refresh': new_refresh}, format='json')
+        self.assertEqual(res.status_code, 204)
+        res = self.client.post('/api/v1/auth/token/refresh/', {'refresh': new_refresh}, format='json')
+        self.assertEqual(res.status_code, 401)
+
+    def test_password_change(self):
+        self.auth()
+        res = self.client.post('/api/v1/auth/password/change/', {
+            'old_password': PASSWORD, 'new_password': 'Yangi-parol-2027'}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(User.objects.get().check_password('Yangi-parol-2027'))
+
+    def test_requires_token(self):
+        self.assertEqual(self.client.get('/api/v1/me/').status_code, 401)
+
+
+class ProfileTests(ApiTestCase):
+    def test_me_update_and_streak(self):
+        self.auth()
+        res = self.client.patch('/api/v1/me/', {
+            'full_name': 'Vali Aliyev', 'purpose': 'student', 'level': 'basic',
+            'daily_goal': 'casual', 'onboarding_completed': True}, format='json')
+        self.assertEqual(res.status_code, 200, res.content)
+        me = res.json()
+        self.assertEqual(me['full_name'], 'Vali Aliyev')
+        self.assertTrue(me['onboarding_completed'])
+        self.assertEqual(me['current_streak'], 1)
+
+        res = self.client.patch('/api/v1/me/', {'purpose': 'hack'}, format='json')
+        self.assertEqual(res.status_code, 400)
+
+        streak = self.client.get('/api/v1/me/streak/').json()
+        self.assertEqual(len(streak['week']), 7)
+        self.assertEqual(streak['freezes_left'], 3)
+
+    def test_onboarding_options_public(self):
+        res = self.client.get('/api/v1/onboarding/options/')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.json()['daily_goal']), 3)
+
+    def test_delete_account_requires_password(self):
+        self.auth()
+        self.assertEqual(self.client.delete('/api/v1/me/', {'password': 'x'}, format='json').status_code, 400)
+        self.assertEqual(self.client.delete('/api/v1/me/', {'password': PASSWORD}, format='json').status_code, 204)
+        self.assertFalse(User.objects.exists())
+
+
+class ContentTests(ApiTestCase):
+    def test_alphabet(self):
+        data = self.client.get('/api/v1/alphabet/').json()
+        self.assertEqual(len(data), 29)
+        self.assertEqual(data[0]['letter'], 'A')
+        self.assertTrue(data[0]['image'].startswith('http://testserver/static/'))
+        vowels = self.client.get('/api/v1/alphabet/?type=vowel').json()
+        self.assertTrue(all(l['type'] == 'vowel' for l in vowels))
+
+    def test_dictionary(self):
+        topics = self.client.get('/api/v1/dictionary/topics/').json()
+        self.assertTrue(any(t['slug'] == 'raqamlar' and t['word_count'] == 19 for t in topics))
+        words = self.client.get('/api/v1/dictionary/words/?topic=raqamlar').json()
+        self.assertEqual(len(words), 19)
+        found = self.client.get('/api/v1/dictionary/words/', {'search': 'to‘rt'}).json()
+        self.assertEqual([w['word'] for w in found], ["To'rt"])
+        self.assertIsNotNone(found[0]['video'])
+        detail = self.client.get(f"/api/v1/dictionary/words/{found[0]['id']}/").json()
+        self.assertEqual(detail['topic'], 'raqamlar')
+
+
+class CourseTests(ApiTestCase):
+    def test_anonymous_course(self):
+        data = self.client.get('/api/v1/course/').json()
+        self.assertEqual(data['total_lessons'], 18)
+        self.assertEqual(data['current_lesson'], '1')
+        lessons = data['units'][0]['lessons']
+        self.assertEqual([l['status'] for l in lessons[:3]], ['current', 'locked', 'locked'])
+
+    def test_lesson_questions(self):
+        data = self.client.get('/api/v1/lessons/1/').json()
+        self.assertEqual(data['lesson']['letters'], ['A', 'B'])
+        self.assertEqual(len(data['questions']), 4)
+        for q in data['questions']:
+            self.assertIn(q['answer'], q['options'])
+            self.assertEqual(len(q['options']), 4)
+        exam = self.client.get('/api/v1/lessons/cp1/').json()
+        self.assertEqual(len(exam['questions']), 15)
+        self.assertEqual(exam['lesson']['hearts'], 3)
+
+    def test_complete_flow_and_xp(self):
+        self.auth()
+        # locked lesson cannot be completed
+        res = self.client.post('/api/v1/lessons/2/complete/', {'correct': 4, 'total': 4}, format='json')
+        self.assertEqual(res.status_code, 403)
+
+        res = self.client.post('/api/v1/lessons/1/complete/', {'correct': 4, 'total': 4}, format='json')
+        body = res.json()
+        self.assertEqual(res.status_code, 200, body)
+        self.assertTrue(body['first_completion'])
+        self.assertEqual(body['xp_earned'], 10)
+        self.assertEqual(body['total_xp'], 10)
+        self.assertEqual(body['next_lesson'], '2')
+
+        # replay: no extra XP, attempts counted
+        body = self.client.post('/api/v1/lessons/1/complete/', {'correct': 3, 'total': 4}, format='json').json()
+        self.assertEqual(body['xp_earned'], 0)
+        self.assertEqual(body['total_xp'], 10)
+        self.assertEqual(LessonCompletion.objects.get().attempts, 2)
+
+        progress = self.client.get('/api/v1/me/progress/').json()
+        self.assertEqual(progress['completed_lessons'], ['1'])
+        self.assertEqual(progress['current_lesson'], '2')
+        self.assertEqual(progress['daily']['done'], 1)
+
+    def test_checkpoint_hearts(self):
+        self.auth()
+        for key in ['1', '2', '3', '4', '5']:
+            self.client.post(f'/api/v1/lessons/{key}/complete/', {'correct': 1, 'total': 1}, format='json')
+        failed = self.client.post('/api/v1/lessons/cp1/complete/',
+                                  {'correct': 12, 'total': 15, 'mistakes': 3}, format='json').json()
+        self.assertFalse(failed['passed'])
+        self.assertEqual(failed['xp_earned'], 0)
+        passed = self.client.post('/api/v1/lessons/cp1/complete/',
+                                  {'correct': 14, 'total': 15, 'mistakes': 1}, format='json').json()
+        self.assertTrue(passed['passed'])
+        self.assertEqual(passed['xp_earned'], 20)  # 3 hearts → 30, 2 hearts left → 20
+
+    def test_invalid_completion_payload(self):
+        self.auth()
+        res = self.client.post('/api/v1/lessons/1/complete/', {'correct': 5, 'total': 4}, format='json')
+        self.assertEqual(res.status_code, 400)
+
+
+class TranslateTests(ApiTestCase):
+    def test_words_and_fingerspelling(self):
+        res = self.client.post('/api/v1/translate/', {'text': "Sarimsoq piyoz, uch shaftoli!"}, format='json')
+        self.assertEqual(res.status_code, 200)
+        segs = res.json()['segments']
+        self.assertEqual(segs[0]['type'], 'word')
+        self.assertEqual(segs[0]['text'], 'Sarimsoq piyoz')
+        self.assertEqual(segs[1]['text'], 'Uch')
+        self.assertEqual(segs[2]['type'], 'letters')
+        self.assertEqual([l['letter'] for l in segs[2]['letters']], ['Sh', 'A', 'F', 'T', 'O', 'L', 'I'])
+
+    def test_uzbek_apostrophes(self):
+        segs = self.client.post('/api/v1/translate/', {'text': "go‘zal g'alaba"}, format='json').json()['segments']
+        self.assertEqual([l['letter'] for l in segs[0]['letters']], ['G', "O'", 'Z', 'A', 'L'])
+        self.assertEqual([l['letter'] for l in segs[1]['letters']], ["G'", 'A', 'L', 'A', 'B', 'A'])
+
+    def test_empty_text(self):
+        self.assertEqual(self.client.post('/api/v1/translate/', {'text': ''}, format='json').status_code, 400)
+
+
+class SchemaTests(ApiTestCase):
+    def test_openapi_schema_builds(self):
+        res = self.client.get('/api/v1/schema/')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(self.client.get('/api/v1/docs/').status_code, 200)
+
+
+# --------------------------------------------------------------------------
+# Social sign-in
+# --------------------------------------------------------------------------
+import hashlib  # noqa: E402
+import hmac  # noqa: E402
+import time  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from unittest import mock  # noqa: E402
+
+import jwt  # noqa: E402
+from cryptography.hazmat.primitives.asymmetric import rsa  # noqa: E402
+from django.test import override_settings  # noqa: E402
+
+GOOGLE_CLIENT = 'test-client.apps.googleusercontent.com'
+BOT_TOKEN = '123456:TEST-bot-token'
+_RSA = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+def google_token(sub='g-1', email='gulnora@gmail.com', aud=GOOGLE_CLIENT, verified=True, **extra):
+    now = int(time.time())
+    claims = {'iss': 'https://accounts.google.com', 'aud': aud, 'sub': sub, 'email': email,
+              'email_verified': verified, 'given_name': 'Gulnora', 'family_name': 'Karimova',
+              'iat': now, 'exp': now + 600, **extra}
+    return jwt.encode(claims, _RSA, algorithm='RS256', headers={'kid': 'test'})
+
+
+def telegram_payload(tg_id=777, auth_date=None, **fields):
+    data = {'id': tg_id, 'first_name': 'Sardor', 'username': 'sardor_uz',
+            'auth_date': auth_date or int(time.time()), **fields}
+    check = '\n'.join(f'{k}={data[k]}' for k in sorted(data))
+    data['hash'] = hmac.new(hashlib.sha256(BOT_TOKEN.encode()).digest(), check.encode(), hashlib.sha256).hexdigest()
+    return data
+
+
+@override_settings(GOOGLE_CLIENT_IDS=[GOOGLE_CLIENT], TELEGRAM_BOT_TOKEN=BOT_TOKEN)
+class SocialLoginTests(ApiTestCase):
+    def setUp(self):
+        super().setUp()
+        fake_jwks = SimpleNamespace(get_signing_key_from_jwt=lambda token: SimpleNamespace(key=_RSA.public_key()))
+        patcher = mock.patch('apps.api.social._google_jwks', return_value=fake_jwks)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    # Google ---------------------------------------------------------------
+    def test_google_creates_then_reuses_account(self):
+        res = self.client.post('/api/v1/auth/google/', {'id_token': google_token()}, format='json')
+        self.assertEqual(res.status_code, 201, res.content)
+        body = res.json()
+        self.assertTrue(body['created'])
+        self.assertEqual(body['user']['email'], 'gulnora@gmail.com')
+        self.assertEqual(body['user']['providers'], ['google'])
+        self.assertFalse(body['user']['has_password'])
+
+        res = self.client.post('/api/v1/auth/google/', {'id_token': google_token()}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.json()['created'])
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_google_links_existing_email_account(self):
+        self.register('gulnora@gmail.com')
+        res = self.client.post('/api/v1/auth/google/', {'id_token': google_token()}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(User.objects.count(), 1)
+        self.assertTrue(res.json()['user']['has_password'])
+
+    def test_google_rejects_bad_tokens(self):
+        for token in [google_token(aud='someone-else'), google_token(verified=False),
+                      google_token(exp=int(time.time()) - 10), 'not-a-jwt']:
+            res = self.client.post('/api/v1/auth/google/', {'id_token': token}, format='json')
+            self.assertEqual(res.status_code, 400, token)
+        self.assertFalse(User.objects.exists())
+
+    @override_settings(GOOGLE_CLIENT_IDS=[])
+    def test_google_not_configured(self):
+        res = self.client.post('/api/v1/auth/google/', {'id_token': google_token()}, format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('sozlanmagan', res.json()['detail'])
+
+    # Telegram -------------------------------------------------------------
+    def test_telegram_creates_then_reuses_account(self):
+        res = self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json')
+        self.assertEqual(res.status_code, 201, res.content)
+        user = res.json()['user']
+        self.assertEqual(user['first_name'], 'Sardor')
+        self.assertEqual(user['email'], '')
+        self.assertEqual(user['telegram_username'], 'sardor_uz')
+        res = self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_telegram_rejects_forged_or_old_data(self):
+        forged = telegram_payload()
+        forged['first_name'] = 'Hacker'
+        self.assertEqual(self.client.post('/api/v1/auth/telegram/', forged, format='json').status_code, 400)
+        old = telegram_payload(auth_date=int(time.time()) - 3 * 86400)
+        self.assertEqual(self.client.post('/api/v1/auth/telegram/', old, format='json').status_code, 400)
+        self.assertFalse(User.objects.exists())
+
+    # Linking, disconnect, passwordless accounts ---------------------------
+    def test_link_telegram_to_signed_in_user_and_disconnect(self):
+        self.auth()
+        res = self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json')
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json()['user']['providers'], ['telegram'])
+        self.assertEqual(User.objects.count(), 1)
+
+        res = self.client.delete('/api/v1/me/social/telegram/')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()['providers'], [])
+
+    def test_cannot_link_account_owned_by_someone_else(self):
+        self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json')
+        self.auth('other@example.com')
+        res = self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('boshqa foydalanuvchiga', res.json()['detail'])
+
+    def test_passwordless_user_rules(self):
+        tokens = self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json').json()['tokens']
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + tokens['access'])
+        # the only way to sign in cannot be removed
+        self.assertEqual(self.client.delete('/api/v1/me/social/telegram/').status_code, 400)
+        # can set a first password without the old one
+        res = self.client.post('/api/v1/auth/password/change/', {'new_password': PASSWORD}, format='json')
+        self.assertEqual(res.status_code, 200, res.content)
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + res.json()['access'])
+        self.assertTrue(self.client.get('/api/v1/me/').json()['has_password'])
+
+    def test_passwordless_account_delete_needs_confirm(self):
+        tokens = self.client.post('/api/v1/auth/google/', {'id_token': google_token()}, format='json').json()['tokens']
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + tokens['access'])
+        self.assertEqual(self.client.delete('/api/v1/me/', {}, format='json').status_code, 400)
+        self.assertEqual(self.client.delete('/api/v1/me/', {'confirm': True}, format='json').status_code, 204)
+        self.assertFalse(User.objects.exists())
+
+
+@override_settings(GOOGLE_CLIENT_IDS=[GOOGLE_CLIENT], GOOGLE_WEB_CLIENT_ID=GOOGLE_CLIENT,
+                   TELEGRAM_BOT_TOKEN=BOT_TOKEN, TELEGRAM_BOT_ID='123456')
+class WebSocialLoginTests(SocialLoginTests.__mro__[1]):
+    """Buttons on the website login/signup pages (session login, JSON endpoints)."""
+
+    def setUp(self):
+        super().setUp()
+        fake_jwks = SimpleNamespace(get_signing_key_from_jwt=lambda token: SimpleNamespace(key=_RSA.public_key()))
+        patcher = mock.patch('apps.api.social._google_jwks', return_value=fake_jwks)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def post_json(self, url, data):
+        import json
+        return self.client.post(url, json.dumps(data), content_type='application/json')
+
+    def test_buttons_rendered(self):
+        html = self.client.get('/user/login/').content.decode()
+        self.assertIn('accounts.google.com/gsi/client', html)
+        self.assertIn('Telegram orqali kirish', html)
+        self.assertIn("Telegram orqali ro'yxatdan o'tish", self.client.get('/user/signup/').content.decode())
+
+    def test_google_web_login_new_user_goes_to_welcome(self):
+        res = self.post_json('/user/auth/google/', {'credential': google_token()})
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json()['redirect'], '/user/welcome/')
+        self.assertEqual(self.client.get('/user/profile/').status_code, 200)  # session is logged in
+
+    def test_telegram_web_login_respects_next_after_onboarding(self):
+        self.post_json('/user/auth/telegram/', telegram_payload())
+        from apps.users.models import UserProfile
+        UserProfile.objects.update(onboarding_completed=True)
+        self.client.logout()
+        res = self.post_json('/user/auth/telegram/', {**telegram_payload(), 'next': '/learn/alphabet/'})
+        self.assertEqual(res.json()['redirect'], '/learn/alphabet/')
+        res = self.post_json('/user/auth/telegram/', {**telegram_payload(), 'next': 'https://evil.com/'})
+        self.assertEqual(res.json()['redirect'], '/learn/')
+
+    def test_web_rejects_bad_data(self):
+        self.assertEqual(self.post_json('/user/auth/google/', {'credential': 'x'}).status_code, 400)
+        forged = telegram_payload(); forged['id'] = 1
+        self.assertEqual(self.post_json('/user/auth/telegram/', forged).status_code, 400)
+        self.assertEqual(self.client.get('/user/auth/google/').status_code, 405)
+
+    @override_settings(GOOGLE_WEB_CLIENT_ID='', TELEGRAM_BOT_ID='')
+    def test_buttons_hidden_when_not_configured(self):
+        html = self.client.get('/user/login/').content.decode()
+        self.assertNotIn('gsi/client', html)
+        self.assertNotIn('telegramBtn', html)

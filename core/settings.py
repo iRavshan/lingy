@@ -60,6 +60,10 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
 
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+    'drf_spectacular',
+
     'apps.learn.apps.LearnConfig',
     'apps.users.apps.UsersConfig',
 ]
@@ -157,3 +161,63 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Cloudflare Turnstile
 TURNSTILE_SITE_KEY = os.environ.get('TURNSTILE_SITE_KEY', '')
 TURNSTILE_SECRET_KEY = os.environ.get('TURNSTILE_SECRET_KEY', '')
+
+# ---------------------------------------------------------------------------
+# REST API for the mobile app (/api/v1/)
+# ---------------------------------------------------------------------------
+from datetime import timedelta  # noqa: E402
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'apps.api.authentication.StreakJWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer']
+        + (['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+        'rest_framework.throttling.ScopedRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '120/min',
+        'user': '600/min',
+        'auth': '10/min',
+        'translate': '60/min',
+    },
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.environ.get('JWT_ACCESS_MINUTES', '30'))),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('JWT_REFRESH_DAYS', '30'))),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+# Social sign-in for the mobile app
+# Google: every OAuth client id whose ID tokens we accept (Android, iOS, Web), comma-separated
+GOOGLE_CLIENT_IDS = env_list('GOOGLE_CLIENT_IDS')
+# Telegram: token of the bot set up for Telegram Login (@BotFather → /setdomain)
+TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
+TELEGRAM_AUTH_MAX_AGE = int(os.environ.get('TELEGRAM_AUTH_MAX_AGE', '86400'))  # seconds
+# Website buttons: the Web OAuth client (defaults to the first id above) and the bot id (token prefix)
+GOOGLE_WEB_CLIENT_ID = os.environ.get('GOOGLE_WEB_CLIENT_ID') or (GOOGLE_CLIENT_IDS[0] if GOOGLE_CLIENT_IDS else '')
+TELEGRAM_BOT_ID = TELEGRAM_BOT_TOKEN.split(':', 1)[0] if ':' in TELEGRAM_BOT_TOKEN else ''
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Remu API',
+    'DESCRIPTION': (
+        "Remu mobil ilovasi uchun REST API.\n\n"
+        "Avtorizatsiya: `POST /api/v1/auth/login/` dan olingan access tokenni "
+        "`Authorization: Bearer <token>` sarlavhasida yuboring. Access token 30 daqiqa, "
+        "refresh token 30 kun amal qiladi — muddati tugaganda `auth/token/refresh/` ni chaqiring."
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SCHEMA_PATH_PREFIX': r'/api/v1',
+}

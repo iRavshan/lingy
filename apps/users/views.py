@@ -9,7 +9,8 @@ from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_http_methods
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods, require_POST
 from .models import UserProfile
 from .turnstile import verify_turnstile
 import json
@@ -40,7 +41,64 @@ def _safe_next(request):
 
 
 def _auth_context(request, **extra):
-    return {'TURNSTILE_SITE_KEY': settings.TURNSTILE_SITE_KEY, 'next': _safe_next(request) or '', **extra}
+    return {
+        'TURNSTILE_SITE_KEY': settings.TURNSTILE_SITE_KEY,
+        'GOOGLE_CLIENT_ID': settings.GOOGLE_WEB_CLIENT_ID,
+        'TELEGRAM_BOT_ID': settings.TELEGRAM_BOT_ID,
+        'next': _safe_next(request) or '',
+        **extra,
+    }
+
+
+def _social_login(request, verify, login_with):
+    """Shared JSON endpoint body for the Google / Telegram buttons on the login pages."""
+    from apps.api.social import SocialAuthError
+
+    try:
+        payload = json.loads(request.body or b'{}')
+        if not isinstance(payload, dict):
+            raise ValueError
+    except ValueError:
+        return JsonResponse({'detail': "So'rov noto'g'ri."}, status=400)
+
+    next_url = payload.pop('next', None)
+    link_to = request.user if request.user.is_authenticated else None
+    try:
+        user, created = login_with(verify(payload), link_to=link_to)
+    except SocialAuthError as exc:
+        return JsonResponse({'detail': str(exc)}, status=400)
+    if not user.is_active:
+        return JsonResponse({'detail': "Akkaunt bloklangan."}, status=403)
+
+    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    if created or not profile.onboarding_completed:
+        target = reverse('welcome')
+    elif next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        target = next_url
+    else:
+        target = reverse('path')
+    return JsonResponse({'redirect': target, 'created': created})
+
+
+@require_POST
+def google_auth_view(request):
+    from apps.api.social import login_with_google, verify_google_id_token
+
+    return _social_login(
+        request,
+        lambda data: verify_google_id_token(str(data.get('credential', ''))),
+        login_with_google,
+    )
+
+
+@require_POST
+def telegram_auth_view(request):
+    from apps.api.social import login_with_telegram, verify_telegram_login
+
+    return _social_login(request, verify_telegram_login, login_with_telegram)
 
 
 def login_view(request):

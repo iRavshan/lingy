@@ -1,0 +1,165 @@
+{% comment %}
+  Google + Telegram sign-in buttons for the login and signup pages.
+  Usage: {% include 'users/auth/_social.html' with mode='signin' %}  (or 'signup')
+{% endcomment %}
+{% if GOOGLE_CLIENT_ID or TELEGRAM_BOT_ID %}
+<style>
+    .social-divider {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 22px 0 18px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+    .social-divider::before,
+    .social-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border-color);
+    }
+    .social-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .google-btn-slot {
+        min-height: 40px;
+        display: flex;
+        justify-content: center;
+    }
+    .btn-telegram {
+        width: 100%;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: none;
+        border-radius: 999px;
+        background: #229ed9;
+        color: #fff;
+        font-family: var(--font-body);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+    .btn-telegram i { font-size: 1.15rem; }
+    .btn-telegram:hover { background: #1b8bc0; }
+    .btn-telegram:active { transform: translateY(1px); }
+    .btn-telegram[disabled] { opacity: 0.6; cursor: progress; }
+    .social-error {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        color: var(--danger);
+        background: rgba(242, 85, 85, 0.1);
+        border: 1px solid rgba(242, 85, 85, 0.25);
+    }
+    .social-error.is-visible { display: block; }
+</style>
+
+<div class="social-divider">yoki</div>
+
+<div class="social-buttons">
+    {% if GOOGLE_CLIENT_ID %}
+        <div class="google-btn-slot" id="googleBtn"></div>
+    {% endif %}
+    {% if TELEGRAM_BOT_ID %}
+        <button type="button" class="btn-telegram" id="telegramBtn">
+            <i class="fa-brands fa-telegram"></i>
+            <span>Telegram orqali {% if mode == 'signup' %}ro'yxatdan o'tish{% else %}kirish{% endif %}</span>
+        </button>
+    {% endif %}
+</div>
+<div class="social-error" id="socialError" role="alert"></div>
+
+<script>
+(function () {
+    const csrf = '{{ csrf_token }}';
+    const nextUrl = '{{ next|default:""|escapejs }}';
+    const errorBox = document.getElementById('socialError');
+
+    function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.add('is-visible');
+    }
+
+    async function send(url, payload) {
+        errorBox.classList.remove('is-visible');
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+                body: JSON.stringify({ ...payload, next: nextUrl }),
+                credentials: 'same-origin',
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.redirect) {
+                window.location.href = data.redirect;
+                return true;
+            }
+            showError(data.detail || "Kirishda xatolik yuz berdi. Qaytadan urinib ko'ring.");
+        } catch (e) {
+            showError("Internet aloqasini tekshirib, qaytadan urinib ko'ring.");
+        }
+        return false;
+    }
+
+    {% if GOOGLE_CLIENT_ID %}
+    // ---- Google Identity Services ----
+    function renderGoogle() {
+        const slot = document.getElementById('googleBtn');
+        if (!window.google || !google.accounts || !slot) return;
+        google.accounts.id.initialize({
+            client_id: '{{ GOOGLE_CLIENT_ID|escapejs }}',
+            callback: (resp) => send('{% url "google_auth" %}', { credential: resp.credential }),
+            ux_mode: 'popup',
+            context: '{% if mode == "signup" %}signup{% else %}signin{% endif %}',
+        });
+        const dark = document.documentElement.getAttribute('data-theme') !== 'light';
+        slot.innerHTML = '';
+        google.accounts.id.renderButton(slot, {
+            type: 'standard',
+            theme: dark ? 'filled_black' : 'outline',
+            size: 'large',
+            shape: 'pill',
+            text: '{% if mode == "signup" %}signup_with{% else %}continue_with{% endif %}',
+            logo_alignment: 'center',
+            width: Math.min(400, slot.clientWidth || 320),
+            locale: 'uz',
+        });
+    }
+    window.onGoogleLibraryLoad = renderGoogle;
+    // Re-render with matching colours when the theme is switched
+    new MutationObserver(renderGoogle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    {% endif %}
+
+    {% if TELEGRAM_BOT_ID %}
+    // ---- Telegram Login ----
+    const tgBtn = document.getElementById('telegramBtn');
+    tgBtn.addEventListener('click', () => {
+        if (!window.Telegram || !Telegram.Login) {
+            showError("Telegram yuklanmadi. Sahifani yangilab ko'ring.");
+            return;
+        }
+        Telegram.Login.auth({ bot_id: '{{ TELEGRAM_BOT_ID|escapejs }}', request_access: 'write', lang: 'uz' }, async (data) => {
+            if (!data) {
+                showError("Telegram orqali kirish bekor qilindi.");
+                return;
+            }
+            tgBtn.disabled = true;
+            const ok = await send('{% url "telegram_auth" %}', data);
+            if (!ok) tgBtn.disabled = false;
+        });
+    });
+    {% endif %}
+})();
+</script>
+{% if GOOGLE_CLIENT_ID %}<script src="https://accounts.google.com/gsi/client" async defer></script>{% endif %}
+{% if TELEGRAM_BOT_ID %}<script src="https://telegram.org/js/telegram-widget.js?22" async></script>{% endif %}
+{% endif %}

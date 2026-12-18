@@ -307,6 +307,8 @@
             <button type="submit" class="btn-submit" id="submitBtn" disabled style="opacity: 0.5; cursor: not-allowed;">Tizimga kirish</button>
         </form>
 
+        {% include 'users/auth/_social.html' with mode='signin' %}
+
         <div class="auth-footer">
             Akkauntingiz yo'qmi? <a href="{% url 'signup' %}">Ro'yxatdan o'tish</a>
         </div>
