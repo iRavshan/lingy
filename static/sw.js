@@ -1,10 +1,11 @@
-// Remu Service Worker v1.0
-const CACHE_NAME = 'remu-v1';
+// Remu Service Worker v2.0
+const CACHE_NAME = 'remu-v2';
 const OFFLINE_URL = '/';
 
 // Assets to pre-cache on install
 const PRECACHE_ASSETS = [
   '/',
+  '/static/css/theme.css',
   '/static/css/style.css',
   '/static/js/script.js',
   '/static/img/logo.png',
@@ -36,7 +37,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: network-first for pages, cache-first for static assets
+// Fetch: network-first for pages, cache-first for media, stale-while-revalidate for CSS/JS
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
@@ -46,13 +47,17 @@ self.addEventListener('fetch', (event) => {
   // Skip external requests (CDN fonts, icons, etc.)
   if (!request.url.startsWith(self.location.origin)) return;
 
-  // Static assets: cache-first
-  if (request.url.includes('/static/')) {
+  const url = new URL(request.url);
+
+  // Media (images, videos, model files): cache-first, they rarely change.
+  // Range requests (video seeking) go straight to the network.
+  if (url.pathname.startsWith('/static/') && !/\.(css|js)$/.test(url.pathname)) {
+    if (request.headers.has('range')) return;
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
-          if (response.ok) {
+          if (response.ok && response.status === 200) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
@@ -63,13 +68,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // CSS / JS: stale-while-revalidate, so design updates reach users on the next visit
+  if (url.pathname.startsWith('/static/')) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const fresh = fetch(request).then((response) => {
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || fresh;
+      })
+    );
+    return;
+  }
+
   // HTML pages: network-first with offline fallback
   if (request.headers.get('Accept')?.includes('text/html')) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          // Only cache successful public pages (never redirects, errors or the auth area)
+          if (response.ok && !response.redirected && !url.pathname.startsWith('/user/')) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
           return response;
         })
         .catch(() => caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)))

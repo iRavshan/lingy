@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Remu — design tokens (single source of truth)
+   Palette inspired by Samarkand tilework: lapis blue, turquoise, saffron.
+   Every page loads this file; page styles only consume these variables.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --bg-main: #0a1120;
+    --bg-secondary: #101a2d;
+    --bg-card: rgba(19, 30, 51, 0.72);
+    --bg-card-hover: rgba(27, 41, 68, 0.88);
+    --bg-nav: rgba(10, 17, 32, 0.82);
+    --bg-elevated: #15213a;
+
+    --border-color: rgba(148, 170, 205, 0.14);
+    --border-hover: rgba(148, 170, 205, 0.3);
+
+    /* Brand */
+    --primary: #4c8dff;
+    --primary-hover: #3474ec;
+    --primary-shadow: #2b5fc4;
+    --primary-light: rgba(76, 141, 255, 0.14);
+    --primary-contrast: #ffffff;
+
+    --secondary: #1fc2b0;
+    --secondary-hover: #14a595;
+    --gold: #f5b83d;
+
+    --gradient-brand: linear-gradient(135deg, #4c8dff 0%, #1fc2b0 100%);
+
+    /* Text */
+    --text-main: #edf2fa;
+    --text-muted: #94a3bc;
+    --text-inverse: #0b1424;
+
+    /* Status */
+    --success: #22c55e;
+    --success-dark: #16a34a;
+    --warning: #f5a524;
+    --danger: #f25555;
+    --danger-shadow: #c93a3a;
+
+    /* Typography */
+    --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Effects */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+    --shadow-glow: 0 0 0 4px rgba(76, 141, 255, 0.18);
+    --primary-glow: 0 8px 24px -6px rgba(76, 141, 255, 0.55);
+    --glass-blur: blur(14px);
+
+    /* Metrics */
+    --radius-sm: 0.625rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.375rem;
+    --radius-full: 9999px;
+
+    --transition-fast: all 0.18s ease;
+    --transition-normal: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg-main: #f5f7fb;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f9fbff;
+    --bg-nav: rgba(245, 247, 251, 0.88);
+    --bg-elevated: #ffffff;
+
+    --border-color: rgba(15, 32, 64, 0.09);
+    --border-hover: rgba(15, 32, 64, 0.18);
+
+    --primary: #2563d9;
+    --primary-hover: #1d4fb5;
+    --primary-shadow: #1b4aa8;
+    --primary-light: rgba(37, 99, 217, 0.09);
+
+    --secondary: #0e9f8f;
+    --secondary-hover: #0b8577;
+    --gold: #e0a019;
+
+    --gradient-brand: linear-gradient(135deg, #2563d9 0%, #0e9f8f 100%);
+
+    --text-main: #0e1a2e;
+    --text-muted: #5a6880;
+    --text-inverse: #ffffff;
+
+    --success: #16a34a;
+    --success-dark: #15803d;
+    --danger: #dc3c3c;
+    --danger-shadow: #b32d2d;
+
+    --shadow-sm: 0 1px 2px rgba(15, 32, 64, 0.06);
+    --shadow-md: 0 6px 16px -6px rgba(15, 32, 64, 0.14);
+    --shadow-lg: 0 18px 40px -14px rgba(15, 32, 64, 0.2);
+    --shadow-glow: 0 0 0 4px rgba(37, 99, 217, 0.14);
+    --primary-glow: 0 8px 22px -8px rgba(37, 99, 217, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   Shared base polish (applies to every page)
+   -------------------------------------------------------------------------- */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01";
+}
+
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.02em;
+}
+
+::selection {
+    background: var(--primary);
+    color: #fff;
+}
+
+/* Visible keyboard focus everywhere, without outlines on mouse click */
+:focus { outline: none; }
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* Thin themed scrollbars */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hover) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: var(--border-hover);
+    border-radius: 10px;
+    border: 2px solid var(--bg-main);
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

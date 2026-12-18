@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // ---- Theme Management ----
     // Check local storage for theme
-    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const savedTheme = localStorage.getItem('uzsl_theme') || localStorage.getItem('theme') || 'dark';
     htmlElement.setAttribute('data-theme', savedTheme);
     updateThemeIcons(savedTheme);
 
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         
         htmlElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
+        localStorage.setItem('uzsl_theme', newTheme);
         updateThemeIcons(newTheme);
     }
 
@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mobileMenu.classList.toggle('active');
             const icon = mobileMenu.classList.contains('active') ? 'fa-xmark' : 'fa-bars';
             mobileMenuBtn.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+            mobileMenuBtn.setAttribute('aria-expanded', mobileMenu.classList.contains('active'));
         });
 
         // Close mobile menu on link click
@@ -60,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
             link.addEventListener('click', () => {
                 mobileMenu.classList.remove('active');
                 mobileMenuBtn.innerHTML = `<i class="fa-solid fa-bars"></i>`;
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
             });
         });
     }
@@ -923,7 +925,7 @@ function simulateVideoSignScan(input) {
         const interval = setInterval(() => {
             if (i < totalChars) {
                 // Highlight character
-                chars[i].style.background = 'rgba(99, 102, 241, 0.35)';
+                chars[i].style.background = 'rgba(76, 141, 255, 0.35)';
                 chars[i].style.color = 'var(--text-main)';
                 
                 // Move cursor to track current character position

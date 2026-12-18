@@ -1,75 +1,6 @@
 /* CSS for O'zbek Imo-ishora Tili Tarjimoni */
-/* Modern Dark & Light Theme with Glassmorphism */
+/* Design tokens (colors, fonts, radii) live in theme.css */
 
-:root {
-    /* Color Palette - Dark Theme (Default) */
-    --bg-main: #0B0B13;
-    --bg-secondary: #131422;
-    --bg-card: rgba(22, 24, 43, 0.6);
-    --bg-card-hover: rgba(30, 32, 55, 0.8);
-    --bg-nav: rgba(11, 11, 19, 0.8);
-    
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-hover: rgba(255, 255, 255, 0.15);
-    
-    --primary: #6366f1; /* Indigo */
-    --primary-hover: #4f46e5;
-    --primary-light: rgba(99, 102, 241, 0.1);
-    
-    --secondary: #ec4899; /* Pink */
-    --secondary-hover: #db2777;
-    
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --text-inverse: #0f172a;
-    
-    --danger: #ef4444;
-    --success: #10b981;
-    --warning: #f59e0b;
-    
-    /* Typography */
-    --font-heading: 'Outfit', sans-serif;
-    --font-body: 'Inter', sans-serif;
-    
-    /* Shadows & Effects */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
-    --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.4);
-    --primary-glow: 0 0 15px rgba(99, 102, 241, 0.5);
-    
-    --glass-blur: blur(12px);
-    
-    /* Metrics */
-    --radius-sm: 0.5rem;
-    --radius-md: 1rem;
-    --radius-lg: 1.5rem;
-    --radius-full: 9999px;
-    
-    --transition-fast: all 0.2s ease;
-    --transition-normal: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Light Theme Variables */
-[data-theme="light"] {
-    --bg-main: #fdfdfd;
-    --bg-secondary: #f3f4f6;
-    --bg-card: rgba(255, 255, 255, 0.8);
-    --bg-card-hover: rgba(255, 255, 255, 0.95);
-    --bg-nav: rgba(253, 253, 253, 0.85);
-    
-    --border-color: rgba(0, 0, 0, 0.08);
-    --border-hover: rgba(0, 0, 0, 0.15);
-    
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --text-inverse: #ffffff;
-    
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-}
 
 /* Base Styles Reset */
 * {
@@ -139,7 +70,7 @@ button {
 .text-muted { color: var(--text-muted); }
 .bg-primary-light { background-color: var(--primary-light); }
 .text-gradient {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    background: var(--gradient-brand);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -147,7 +78,7 @@ button {
 
 /* Buttons */
 .btn-primary {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    background: var(--gradient-brand);
     color: white;
     padding: 10px 24px;
     border-radius: var(--radius-full);
@@ -157,12 +88,12 @@ button {
     justify-content: center;
     gap: 8px;
     transition: var(--transition-normal);
-    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 4px 15px rgba(76, 141, 255, 0.3);
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+    box-shadow: 0 8px 25px rgba(76, 141, 255, 0.5);
     color: white;
 }
 
@@ -945,7 +876,7 @@ textarea:focus {
 }
 
 .mode-btn.active {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    background: var(--gradient-brand);
     color: white;
     box-shadow: var(--shadow-md);
 }
@@ -2217,8 +2148,8 @@ textarea.custom-input {
 
 /* ========= Hero Mockup Animations ========= */
 @keyframes pulse-mic {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(99,102,241,0.4); }
-    50% { transform: scale(1.08); box-shadow: 0 0 60px rgba(99,102,241,0.6); }
+    0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(76, 141, 255,0.4); }
+    50% { transform: scale(1.08); box-shadow: 0 0 60px rgba(76, 141, 255,0.6); }
 }
 
 @keyframes wave {
@@ -2269,4 +2200,114 @@ textarea.custom-input {
 }
 .switch-toggle input:checked + .switch-slider::before {
     transform: translateX(20px);
+}
+/* ==========================================================================
+   2026 refresh — layered on top of the original rules
+   ========================================================================== */
+
+/* Calmer hero: tile-inspired dot grid instead of large blurry orbs */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: radial-gradient(circle at 1px 1px, var(--border-hover) 1px, transparent 0);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 40%, transparent 100%);
+    opacity: 0.6;
+}
+.glow-orb { opacity: 0.28; filter: blur(110px); }
+[data-theme="light"] .glow-orb { opacity: 0.18; }
+
+.hero-text-area h1 { letter-spacing: -0.035em; }
+
+/* Brand */
+.logo { font-weight: 800; letter-spacing: -0.02em; }
+.logo-icon img { border-radius: 10px; }
+
+/* Navigation: pill hover instead of underline */
+.nav-links { gap: 6px; }
+.nav-links a {
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
+}
+.nav-links a::after { display: none; }
+.nav-links a:hover,
+.nav-links a.active {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* Buttons: crisper, less glow */
+.btn-primary {
+    box-shadow: var(--primary-glow);
+    letter-spacing: 0.01em;
+}
+.btn-primary:hover { box-shadow: 0 12px 28px -8px rgba(76, 141, 255, 0.65); }
+.btn-primary:active,
+.btn-secondary:active { transform: translateY(0); }
+
+/* Cards: solid surfaces read better than heavy glass */
+.glass-card,
+.learning-card {
+    background: var(--bg-card);
+    box-shadow: var(--shadow-md);
+}
+.learning-card:hover,
+.glass-card:hover { transform: translateY(-3px); }
+
+[data-theme="light"] .glass-card,
+[data-theme="light"] .learning-card,
+[data-theme="light"] .glass-mockup {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+textarea:focus,
+input:focus-visible {
+    box-shadow: var(--shadow-glow);
+}
+
+.section-header h2 { letter-spacing: -0.03em; }
+.header-line { background: var(--gradient-brand); }
+
+/* Footer */
+.site-footer {
+    padding: 48px 0 28px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+.site-footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 24px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+.site-footer-logo .logo-icon { width: 36px; height: 36px; }
+.site-footer-logo span { font-size: 1.25rem; }
+.site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+}
+.site-footer-links a {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+.site-footer-links a:hover { color: var(--primary); }
+.site-footer-social { margin-top: 0; justify-content: center; }
+.site-footer-bottom {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+    .site-footer-top { flex-direction: column; text-align: center; }
 }

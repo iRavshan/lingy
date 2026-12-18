@@ -8,7 +8,7 @@ django-allauth==65.15.0
 django-csp==4.0
 gunicorn==25.3.0
 idna==3.11
-jwt==1.4.0
+PyJWT[crypto]==2.10.1
 packaging==26.0
 psycopg2==2.9.11
 pycparser==3.0

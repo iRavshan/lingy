@@ -40,7 +40,7 @@
 
                         <!-- PHASE 1: Microphone Recording -->
                         <div id="hero-phase-mic" class="hero-phase" style="display: flex; flex-direction: column; align-items: center; gap: 20px; position: absolute; inset: 0; justify-content: center;">
-                            <div style="width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(99,102,241,0.4); animation: pulse-mic 1.5s ease-in-out infinite;">
+                            <div style="width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(76, 141, 255,0.4); animation: pulse-mic 1.5s ease-in-out infinite;">
                                 <i class="fa-solid fa-microphone" style="font-size: 2.5rem; color: white;"></i>
                             </div>
                             <div class="waveform-bars" style="display: flex; align-items: center; gap: 4px; height: 50px;">
@@ -72,9 +72,9 @@
                             <div style="font-size: 0.85rem; color: var(--success); display: flex; align-items: center; gap: 8px;">
                                 <i class="fa-solid fa-language"></i> Imo-ishoraga aylantirilmoqda
                             </div>
-                            <div class="hero-avatar-video" style="width: 160px; height: 200px; background: linear-gradient(135deg, #111, #1a1a2e); border: 2px solid var(--primary); border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(99,102,241,0.3);">
+                            <div class="hero-avatar-video" style="width: 160px; height: 200px; background: linear-gradient(135deg, #111, #1a1a2e); border: 2px solid var(--primary); border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(76, 141, 255,0.3);">
                                 <i class="fa-solid fa-hands" style="font-size: 4rem; color: var(--primary); animation: sign-anim 1s ease-in-out infinite alternate;"></i>
-                                <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: linear-gradient(transparent, rgba(99,102,241,0.2)); display: flex; align-items: center; justify-content: center;">
+                                <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: linear-gradient(transparent, rgba(76, 141, 255,0.2)); display: flex; align-items: center; justify-content: center;">
                                     <span style="font-size: 0.7rem; color: rgba(255,255,255,0.6);">3D Avatar</span>
                                 </div>
                             </div>
@@ -139,7 +139,7 @@
                     </div>
 
                     <!-- Translation Mode Toggle -->
-                    <div id="translation-mode-toggle" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: rgba(99,102,241,0.06); border-radius: 10px; margin: 0 0 8px 0; border: 1px solid var(--border-color);">
+                    <div id="translation-mode-toggle" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: rgba(76, 141, 255,0.06); border-radius: 10px; margin: 0 0 8px 0; border: 1px solid var(--border-color);">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-bolt" id="realtime-icon" style="color: var(--text-muted); font-size: 0.9rem; transition: color 0.3s;"></i>
                             <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" id="realtime-label">Real-vaqt tarjima</span>
@@ -316,7 +316,7 @@
                                 </div>
                             </div>
                             <div class="extension-icon-small" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">
-                                <img src="{% static '/img/logo.png' %}" alt="logo">
+                                <img src="{% static 'img/logo.png' %}" alt="logo">
                             </div>
                         </div>
                         <div class="browser-body" style="padding: 30px 35px; position: relative; background: linear-gradient(to bottom, var(--bg-card), var(--bg-main)); min-height: 320px; font-size: 0.82rem; line-height: 1.8; color: var(--text-muted);">
@@ -331,7 +331,7 @@
                             <p style="margin-bottom: 10px;">Hozirgi kunda sun'iy intellekt, robototexnika va kvant kompyuterlari eng ilg'or yo'nalishlar hisoblanadi.</p>
                             <p>Texnologik innovatsiyalar hayotimizni tubdan o'zgartirmoqda.</p>
                             
-                            <div id="ext-mini-btn" style="position: absolute; left: 76%; top: 166px; transform: translateX(-50%); display: none; background: var(--primary); color: white; padding: 5px 12px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(99,102,241,0.5); z-index: 20; white-space: nowrap; align-items: center; gap: 5px;">
+                            <div id="ext-mini-btn" style="position: absolute; left: 76%; top: 166px; transform: translateX(-50%); display: none; background: var(--primary); color: white; padding: 5px 12px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(76, 141, 255,0.5); z-index: 20; white-space: nowrap; align-items: center; gap: 5px;">
                                 <i class="fa-solid fa-hands-asl-interpreting" style="font-size: 0.8rem;"></i> UzSL Tarjima
                             </div>
 
@@ -461,7 +461,7 @@
                                 <strong style="font-size: 0.95rem; font-family: monospace;">12 May, 2026</strong>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <img src="{% static '/img/logo.png' %}" alt="logo" style="width: 20px; filter: grayscale(1) brightness(1.5);">
+                                <img src="{% static 'img/logo.png' %}" alt="logo" style="width: 20px; filter: grayscale(1) brightness(1.5);">
                                 <strong style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--text-muted); text-transform: uppercase;">Remu</strong>
                             </div>
                         </div>

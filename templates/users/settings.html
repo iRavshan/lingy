@@ -3,36 +3,7 @@
 {% load static %}
 {% block content %}
     <style>
-        :root, [data-theme="dark"] {
-            --bg-main: #0B0B13;
-            --bg-card: rgba(22, 24, 43, 0.7);
-            --bg-secondary: #131422;
-            --bg-nav: rgba(11, 11, 19, 0.85);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --primary: #6366f1;
-            --primary-light: rgba(99, 102, 241, 0.12);
-            --secondary: #ec4899;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --success: #10b981;
-            --danger: #ef4444;
-            --gold: #fbbf24;
-            --font-heading: 'Outfit', sans-serif;
-            --font-body: 'Inter', sans-serif;
-            --radius-md: 1rem;
-            --radius-lg: 1.5rem;
-            --glass-blur: blur(12px);
-        }
 
-        [data-theme="light"] {
-            --bg-main: #f4f5f9;
-            --bg-card: rgba(255, 255, 255, 0.85);
-            --bg-secondary: #ffffff;
-            --bg-nav: rgba(255, 255, 255, 0.9);
-            --border-color: rgba(0, 0, 0, 0.08);
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-        }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -233,7 +204,7 @@
             transition: all 0.2s; outline: none;
         }
         [data-theme="light"] .form-input { background: rgba(0,0,0,0.03); }
-        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(99,102,241,0.1); }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(76, 141, 255,0.1); }
         
         .avatar-upload {
             display: flex; align-items: center; gap: 20px; margin-bottom: 30px;
@@ -241,7 +212,7 @@
         .avatar-preview {
             width: 80px; height: 80px; border-radius: 50%; background: var(--primary-light);
             display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--primary);
-            border: 2px solid var(--primary); box-shadow: 0 5px 15px rgba(99,102,241,0.2);
+            border: 2px solid var(--primary); box-shadow: 0 5px 15px rgba(76, 141, 255,0.2);
         }
         .btn-upload {
             padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border-color);
@@ -275,10 +246,10 @@
         .btn-save {
             padding: 14px 40px; border-radius: 12px; border: none; background: var(--primary);
             color: white; font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700;
-            cursor: pointer; transition: all 0.2s; box-shadow: 0 5px 15px rgba(99,102,241,0.3);
+            cursor: pointer; transition: all 0.2s; box-shadow: 0 5px 15px rgba(76, 141, 255,0.3);
             margin-top: 10px;
         }
-        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.4); }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(76, 141, 255,0.4); }
         
         @media (max-width: 992px) {
             .app-layout { flex-direction: column; }

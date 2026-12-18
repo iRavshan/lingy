@@ -1,6 +1,6 @@
 // ===== UzSL Learn Theme Toggle =====
 (function() {
-    const STORAGE_KEY = 'uzsl-learn-theme';
+    const STORAGE_KEY = 'uzsl_theme';
 
     function getPreferred() {
         const saved = localStorage.getItem(STORAGE_KEY);

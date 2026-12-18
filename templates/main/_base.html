@@ -3,29 +3,39 @@
 <html lang="uz" data-theme="dark">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Apply saved theme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('uzsl_theme') || localStorage.getItem('theme');
+                if (t) document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>O'zbek Imo-ishora Tili Tarjimoni</title>
+    <title>{% block title %}Remu — O'zbek Imo-ishora Tili Tarjimoni{% endblock %}</title>
     <meta name="description" content="O'zbek Imo-ishora Tili Tarjimoni - matn va nutqni real vaqt rejimida imo-ishora tili videosiga aylantiramiz.">
     
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#0B0B13">
+    <meta name="theme-color" content="#0a1120">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Remu">
-    <meta name="msapplication-TileColor" content="#0B0B13">
-    <meta name="msapplication-TileImage" content="{% static '/img/favicon/android-chrome-192x192.png' %}">
+    <meta name="msapplication-TileColor" content="#0a1120">
+    <meta name="msapplication-TileImage" content="{% static 'img/favicon/android-chrome-192x192.png' %}">
 
     <!-- Favicon -->
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static '/img/favicon/apple-touch-icon.png' %}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static '/img/favicon/favicon-32x32.png' %}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static '/img/favicon/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/favicon/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon/favicon-16x16.png' %}">
     <link rel="manifest" href="/manifest.json">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
     
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -38,7 +48,7 @@
         <div class="nav-container">
             <a href="{% url 'home' %}" class="logo">
                 <div class="logo-icon">
-                    <img src="{% static '/img/logo.png' %}" alt="logo">
+                    <img src="{% static 'img/logo.png' %}" alt="Remu logotipi">
                 </div>
                 <span>Remu</span>
             </a>
@@ -58,7 +68,7 @@
             </div>
             
             <!-- Mobile Menu Toggle -->
-            <button class="mobile-menu-btn" id="mobile-menu-btn">
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menyu" aria-controls="mobile-menu" aria-expanded="false">
                 <i class="fa-solid fa-bars"></i>
             </button>
         </div>
@@ -85,35 +95,30 @@
     {% endblock %}
 
     <!-- Footer -->
-    <footer class="footer" style="padding: 40px 0 20px;">
+    <footer class="footer site-footer">
         <div class="container">
-            <div class="footer-simple" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 20px; gap: 20px;">
-                <div class="footer-brand" style="margin-bottom: 0px; max-width: none;">
-                    <a href="{% url 'home' %}" class="logo">
-                        <div class="logo-icon" style="width: 35px; height: 35px; font-size: 1rem;">
-                            <img src="{% static '/img/logo.png' %}" alt="logo">
-                        </div>
-                        <span style="font-size: 1.25rem;">Remu</span>
-                    </a>
-                </div>
-                
-                <div class="footer-simple-links" style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
-                    <a href="{% url 'terms' %}" style="color: var(--text-muted); text-decoration: none; transition: var(--transition-fast);" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Foydalanish shartlari</a>
-                    <a href="{% url 'privacy' %}" style="color: var(--text-muted); text-decoration: none; transition: var(--transition-fast);" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Maxfiylik siyosati</a>
-                    <a href="{% url 'contact' %}" style="color: var(--text-muted); text-decoration: none; transition: var(--transition-fast);" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Aloqa</a>
-                </div>
-                
-                <div class="social-links" style="margin-top: 0px; justify-content: center;">
-                    <a href="https://www.instagram.com/remusurdo" title="Instagram" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="https://www.youtube.com/@remusurdo" title="YouTube" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            <div class="site-footer-top">
+                <a href="{% url 'home' %}" class="logo site-footer-logo">
+                    <div class="logo-icon">
+                        <img src="{% static 'img/logo.png' %}" alt="Remu logotipi">
+                    </div>
+                    <span>Remu</span>
+                </a>
+
+                <nav class="site-footer-links" aria-label="Footer">
+                    <a href="{% url 'terms' %}">Foydalanish shartlari</a>
+                    <a href="{% url 'privacy' %}">Maxfiylik siyosati</a>
+                    <a href="{% url 'contact' %}">Aloqa</a>
+                </nav>
+
+                <div class="social-links site-footer-social">
+                    <a href="https://www.instagram.com/remusurdo" title="Instagram" aria-label="Instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/@remusurdo" title="YouTube" aria-label="YouTube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i></a>
                 </div>
             </div>
-            
-            <div class="footer-bottom" style="border-top: none; padding-top: 0; display: flex; justify-content: center; text-align: center;">
-                <div class="copyright text-muted" style="font-size: 0.9rem;">
-                    &copy; 2026 Barcha huquqlar himoyalangan.
-                </div>
+
+            <div class="site-footer-bottom">
+                &copy; {% now "Y" %} Remu. Barcha huquqlar himoyalangan.
             </div>
         </div>
     </footer>
