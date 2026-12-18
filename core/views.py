@@ -4,7 +4,14 @@ from django.conf import settings
 import os
 
 def home_view(request):
-    return render(request, 'main/index.html')
+    from apps.learn.models import Lesson, Letter, Word
+
+    stats = {
+        'letters': Letter.objects.count(),
+        'lessons': Lesson.objects.count(),
+        'words': Word.objects.count(),
+    }
+    return render(request, 'main/index.html', {'stats': stats})
 
 def about_view(request):
     return render(request, 'main/about.html')
