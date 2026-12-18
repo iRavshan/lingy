@@ -613,14 +613,10 @@ function simulateVideoSignScan(input) {
 
     const $ = (id) => document.getElementById(id);
     const els = {
-        live: $('demo-live'), liveText: $('demo-live-text'),
         input: $('demo-input'), mic: $('demo-mic'), wave: $('demo-wave'),
-        transcript: $('demo-transcript'), timer: $('demo-timer'),
+        transcript: $('demo-transcript'),
         glosses: $('demo-glosses'),
         stage: $('demo-stage'), handA: $('demo-hand-a'), handB: $('demo-hand-b'),
-        caption: $('demo-caption'), play: $('demo-play'),
-        fill: $('demo-track-fill'), time: $('demo-time'),
-        steps: $('demo-steps'), status: $('demo-status-label'),
     };
     const imgBase = root.dataset.imgBase || '/static/img/hero/';
 
@@ -638,18 +634,7 @@ function simulateVideoSignScan(input) {
     }));
 
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
-    const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-    function setLive(state, text) {
-        els.live.className = 'demo-live' + (state ? ' is-' + state : '');
-        els.liveText.textContent = text;
-    }
-    function setStep(i, label) {
-        [...els.steps.children].forEach((d, k) => {
-            d.className = 'demo-step' + (k === i ? ' active' : k < i ? ' done' : '');
-        });
-        els.status.textContent = label;
-    }
 
     // ---- Waveform: speech-like envelope drawn on canvas ----
     const ctx = els.wave.getContext('2d');
@@ -696,46 +681,33 @@ function simulateVideoSignScan(input) {
     function resetPlayer() {
         els.stage.classList.remove('is-playing', 'is-loading');
         els.handA.classList.remove('is-on'); els.handB.classList.remove('is-on');
-        els.caption.classList.remove('is-on');
-        els.fill.style.transition = 'none'; els.fill.style.width = '0';
-        els.play.className = 'fa-solid fa-play demo-play';
-        els.time.textContent = '0:00 / 0:00';
     }
 
     async function cycle(phrase) {
         const letters = [...phrase.word.toUpperCase()];
-        const total = letters.length * LETTER_MS;
 
         // ---------- 1. Listening ----------
         resetPlayer();
         els.glosses.innerHTML = '<span class="demo-gloss-hint">Tarjima ketma-ketligi shu yerda chiqadi</span>';
         setTranscript('', '', false);
-        setStep(0, '1 / 3 — nutqni tinglash');
         await wait(700);
 
-        setLive('rec', 'Yozilmoqda');
         els.input.classList.add('is-rec'); els.mic.classList.add('is-rec');
         bars = []; sizeCanvas(); speaking = false;
-        const recStart = performance.now();
-        const timerId = setInterval(() => { els.timer.textContent = fmt(performance.now() - recStart); }, 200);
         cancelAnimationFrame(waveRAF); waveRAF = requestAnimationFrame(drawWave);
         await wait(450); speaking = true;
         await wait(1500); speaking = false;
         await wait(500);
 
-        clearInterval(timerId);
         els.input.classList.remove('is-rec'); els.mic.classList.remove('is-rec');
         cancelAnimationFrame(waveRAF);
 
         // Speech recogniser: interim hypotheses, then the final result
-        setLive('busy', 'Aniqlanmoqda');
         for (const part of phrase.interim) { setTranscript('', part, true); await wait(260); }
         setTranscript(phrase.word, '', false);
         await wait(500);
 
         // ---------- 2. Analysis ----------
-        setStep(1, '2 / 3 — matnni tahlil qilish');
-        setLive('busy', 'Tahlil');
         els.glosses.innerHTML = '';
         const word = document.createElement('span');
         word.className = 'demo-word'; word.textContent = phrase.word.toUpperCase();
@@ -751,18 +723,7 @@ function simulateVideoSignScan(input) {
         await wait(letters.length * 90 + 500);
 
         // ---------- 3. Sign playback ----------
-        setStep(2, '3 / 3 — imo-ishora ko\'rsatish');
-        setLive('play', 'Ijro');
         els.stage.classList.remove('is-loading'); els.stage.classList.add('is-playing');
-        els.play.className = 'fa-solid fa-pause demo-play';
-        requestAnimationFrame(() => {
-            els.fill.style.transition = `width ${total}ms linear`;
-            els.fill.style.width = '100%';
-        });
-        const playStart = performance.now();
-        const timeId = setInterval(() => {
-            els.time.textContent = `${fmt(Math.min(performance.now() - playStart, total))} / ${fmt(total)}`;
-        }, 100);
 
         let front = els.handA, back = els.handB;
         for (let i = 0; i < letters.length; i++) {
@@ -773,16 +734,9 @@ function simulateVideoSignScan(input) {
                 c.classList.toggle('is-current', k === i);
                 c.classList.toggle('is-done', k < i);
             });
-            els.caption.innerHTML = `${phrase.word.toUpperCase()} · <b>${letters[i]}</b>`;
-            els.caption.classList.add('is-on');
             await wait(LETTER_MS);
         }
-        clearInterval(timeId);
-        els.time.textContent = `${fmt(total)} / ${fmt(total)}`;
         chips.forEach(c => { c.classList.remove('is-current'); c.classList.add('is-done'); });
-        els.caption.innerHTML = `<b>${phrase.word}</b>`;
-        els.play.className = 'fa-solid fa-rotate-right demo-play';
-        setLive('', 'Tayyor');
         await wait(1800);
     }
 
