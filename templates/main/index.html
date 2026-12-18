@@ -1,5 +1,5 @@
 {% extends 'main/_base.html' %}
-{% block title %}Remu - Onlayn O'zbek Ishora Tili Tarjimoni{% endblock %}
+{% block title %}Remu — onlayn o'zbek imo-ishora tili tarjimoni{% endblock %}
 {% load static %}
 {% block content %}
     <!-- Hero Section -->
@@ -11,7 +11,7 @@
             <div class="hero-text-area">
                 <h1 class="fade-in-up delay-1">
                     Muloqotni <br>
-                    <span class="text-gradient">Chegarasiz</span> Qilamiz
+                    <span class="text-gradient">chegarasiz</span> qilamiz
                 </h1>
                 <p class="fade-in-up delay-2">
                     O'zbek tilidagi matn va real vaqtdagi nutqni aniq va sifatli imo-ishora tili videosiga o'giring.
@@ -27,71 +27,58 @@
             </div>
             
             <div class="hero-image-area fade-in-up delay-2">
-                <div class="glass-mockup" id="hero-mockup" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.4); backdrop-filter: var(--glass-blur); position: relative;">
-                    <div class="mockup-header" style="background: var(--bg-secondary); padding: 12px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-color);">
-                        <div class="dots" style="display: flex; gap: 7px;">
-                            <span style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f56;"></span>
-                            <span style="width: 12px; height: 12px; border-radius: 50%; background: #ffbd2e;"></span>
-                            <span style="width: 12px; height: 12px; border-radius: 50%; background: #27c93f;"></span>
-                        </div>
-                        <div class="mockup-title" style="flex-grow: 1; text-align: center; font-weight: 600; font-size: 0.9rem; color: var(--text-muted);">UzSL Tarjimon</div>
+                <div class="glass-mockup hero-demo" id="hero-mockup" aria-hidden="true"
+                     data-img-base="{% static 'img/hero/' %}">
+                    <div class="demo-header">
+                        <div class="dots"><span></span><span></span><span></span></div>
+                        <div class="demo-title">UzSL tarjimon</div>
+                        <div class="demo-live" id="demo-live"><span class="demo-live-dot"></span><span id="demo-live-text">Jonli</span></div>
                     </div>
-                    <div class="mockup-body" style="padding: 40px; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
 
-                        <!-- PHASE 1: Microphone Recording -->
-                        <div id="hero-phase-mic" class="hero-phase" style="display: flex; flex-direction: column; align-items: center; gap: 20px; position: absolute; inset: 0; justify-content: center;">
-                            <div style="width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(76, 141, 255,0.4); animation: pulse-mic 1.5s ease-in-out infinite;">
-                                <i class="fa-solid fa-microphone" style="font-size: 2.5rem; color: white;"></i>
-                            </div>
-                            <div class="waveform-bars" style="display: flex; align-items: center; gap: 4px; height: 50px;">
-                                <span class="wave-bar" style="width: 4px; height: 20px; background: var(--primary); border-radius: 4px; animation: wave 0.6s ease-in-out 0s infinite alternate;"></span>
-                                <span class="wave-bar" style="width: 4px; height: 35px; background: var(--primary); border-radius: 4px; animation: wave 0.6s ease-in-out 0.1s infinite alternate;"></span>
-                                <span class="wave-bar" style="width: 4px; height: 25px; background: var(--secondary); border-radius: 4px; animation: wave 0.6s ease-in-out 0.2s infinite alternate;"></span>
-                                <span class="wave-bar" style="width: 4px; height: 45px; background: var(--primary); border-radius: 4px; animation: wave 0.6s ease-in-out 0.3s infinite alternate;"></span>
-                                <span class="wave-bar" style="width: 4px; height: 30px; background: var(--secondary); border-radius: 4px; animation: wave 0.6s ease-in-out 0.15s infinite alternate;"></span>
-                                <span class="wave-bar" style="width: 4px; height: 40px; background: var(--primary); border-radius: 4px; animation: wave 0.6s ease-in-out 0.25s infinite alternate;"></span>
-                                <span class="wave-bar" style="width: 4px; height: 20px; background: var(--secondary); border-radius: 4px; animation: wave 0.6s ease-in-out 0.35s infinite alternate;"></span>
-                                <span class="wave-bar" style="width: 4px; height: 35px; background: var(--primary); border-radius: 4px; animation: wave 0.6s ease-in-out 0.05s infinite alternate;"></span>
-                            </div>
-                            <span style="font-size: 0.85rem; color: var(--text-muted); letter-spacing: 1px;">Tinglanmoqda...</span>
-                        </div>
-
-                        <!-- PHASE 2: Text Typing -->
-                        <div id="hero-phase-text" class="hero-phase" style="display: none; flex-direction: column; align-items: center; gap: 20px; position: absolute; inset: 0; justify-content: center;">
-                            <div style="display: flex; align-items: center; gap: 10px; color: var(--success); font-size: 0.9rem;">
-                                <i class="fa-solid fa-check-circle"></i> Nutq aniqlandi
-                            </div>
-                            <div id="hero-typed-text" style="font-size: 2rem; font-weight: 700; font-family: var(--font-heading); min-height: 50px; display: flex; align-items: center;">
-                                <span id="hero-text-cursor" style="display: inline-block; width: 3px; height: 35px; background: var(--primary); animation: blink-cursor 0.7s steps(1) infinite; margin-left: 2px;"></span>
-                            </div>
-                            <span style="font-size: 0.85rem; color: var(--text-muted);">Matnga o'girilmoqda...</span>
-                        </div>
-
-                        <!-- PHASE 3: Sign Language Video -->
-                        <div id="hero-phase-video" class="hero-phase" style="display: none; flex-direction: column; align-items: center; gap: 20px; position: absolute; inset: 0; justify-content: center; padding: 20px;">
-                            <div style="font-size: 0.85rem; color: var(--success); display: flex; align-items: center; gap: 8px;">
-                                <i class="fa-solid fa-language"></i> Imo-ishoraga aylantirilmoqda
-                            </div>
-                            <div class="hero-avatar-video" style="width: 160px; height: 200px; background: linear-gradient(135deg, #111, #1a1a2e); border: 2px solid var(--primary); border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(76, 141, 255,0.3);">
-                                <i class="fa-solid fa-hands" style="font-size: 4rem; color: var(--primary); animation: sign-anim 1s ease-in-out infinite alternate;"></i>
-                                <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: linear-gradient(transparent, rgba(76, 141, 255,0.2)); display: flex; align-items: center; justify-content: center;">
-                                    <span style="font-size: 0.7rem; color: rgba(255,255,255,0.6);">3D Avatar</span>
+                    <div class="demo-body">
+                        <!-- Input: microphone + live transcript -->
+                        <div class="demo-input" id="demo-input">
+                            <div class="demo-mic" id="demo-mic"><i class="fa-solid fa-microphone"></i></div>
+                            <div class="demo-input-main">
+                                <canvas class="demo-wave" id="demo-wave"></canvas>
+                                <div class="demo-transcript" id="demo-transcript">
+                                    <span class="demo-placeholder">Gapiring yoki matn kiriting…</span>
                                 </div>
                             </div>
-                            <div style="background: var(--bg-secondary); padding: 10px 25px; border-radius: 12px; border: 1px solid var(--border-color); font-size: 0.95rem;">
-                                "Assalomu alaykum" <i class="fa-solid fa-volume-high text-primary" style="margin-left: 8px; font-size: 0.8rem;"></i>
-                            </div>
+                            <div class="demo-timer" id="demo-timer">0:00</div>
                         </div>
 
-                    </div>
-                    <!-- Status Bar -->
-                    <div style="padding: 10px 20px; background: var(--bg-secondary); border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;">
-                        <div id="hero-status-dots" style="display: flex; gap: 8px;">
-                            <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--primary); background: var(--primary); transition: all 0.3s;"></span>
-                            <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border-color); background: transparent; transition: all 0.3s;"></span>
-                            <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border-color); background: transparent; transition: all 0.3s;"></span>
+                        <!-- Analysis: word -> fingerspelling letters -->
+                        <div class="demo-glosses" id="demo-glosses">
+                            <span class="demo-gloss-hint">Tarjima ketma-ketligi shu yerda chiqadi</span>
                         </div>
-                        <span id="hero-status-label" style="font-size: 0.75rem; color: var(--text-muted);">1 / 3 — Nutqni yozib olish</span>
+
+                        <!-- Output: sign player -->
+                        <div class="demo-player">
+                            <div class="demo-stage" id="demo-stage">
+                                <div class="demo-idle" id="demo-idle">
+                                    <i class="fa-solid fa-hands"></i>
+                                    <span>Imo-ishora tayyorlanmoqda</span>
+                                </div>
+                                <img class="demo-hand" id="demo-hand-a" alt="">
+                                <img class="demo-hand" id="demo-hand-b" alt="">
+                                <div class="demo-caption" id="demo-caption"></div>
+                                <div class="demo-mode">Daktil</div>
+                            </div>
+                            <div class="demo-controls">
+                                <i class="fa-solid fa-play demo-play" id="demo-play"></i>
+                                <div class="demo-track" id="demo-track"><div class="demo-track-fill" id="demo-track-fill"></div></div>
+                                <span class="demo-time" id="demo-time">0:00 / 0:00</span>
+                                <span class="demo-speed">1x</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-status">
+                        <div class="demo-steps" id="demo-steps">
+                            <span class="demo-step active"></span><span class="demo-step"></span><span class="demo-step"></span>
+                        </div>
+                        <span class="demo-status-label" id="demo-status-label">1 / 3 — nutqni tinglash</span>
                     </div>
                 </div>
             </div>
@@ -102,7 +89,7 @@
     <main id="app" class="app-section">
         <div class="container">
             <div class="section-header fade-in-up">
-                <h2>Surdo Tarjimon</h2>
+                <h2>Surdo tarjimon</h2>
                 <div class="header-line"></div>
                 
                 <!-- Main App Mode Switcher -->
@@ -134,7 +121,7 @@
                     </div>
                     
                     <div class="input-container" style="flex-grow: 1;">
-                        <textarea id="matn-kiritish" placeholder="Tarjima qilish uchun matnni shu yerga kiriting..." autofocus></textarea>
+                        <textarea id="matn-kiritish" placeholder="Tarjima qilish uchun matnni shu yerga kiriting..."></textarea>
                         <div class="char-count" id="char-count">0 / 500</div>
                     </div>
 
@@ -231,7 +218,7 @@
                     <div class="card-header">
                         <div class="card-title">
                             <i class="fa-solid fa-camera text-primary"></i> 
-                            <h3>Kamera yoki Video orqali kiritish</h3>
+                            <h3>Kamera yoki video orqali kiritish</h3>
                         </div>
                     </div>
                     
@@ -353,7 +340,7 @@
 
                 <div class="extension-content" style="order: 2;">
                     <span class="badge" style="background: rgba(37, 99, 235, 0.1); color: var(--primary); border: 1px solid rgba(37, 99, 235, 0.2);">Chromium Extension</span>
-                    <h2 style="font-size: 3rem; margin-bottom: 25px; line-height: 1.1; font-weight: 800;">Internetni <br><span class="text-gradient">Imo-ishora</span> Bilan Ko'ring</h2>
+                    <h2 style="font-size: 3rem; margin-bottom: 25px; line-height: 1.1; font-weight: 800;">Internetni <br><span class="text-gradient">imo-ishora</span> bilan ko'ring</h2>
                     <p style="color: var(--text-muted); font-size: 1.15rem; margin-bottom: 35px; line-height: 1.7;">Google Chrome uchun maxsus kengaytmamiz yordamida har qanday veb-saytdagi matnlarni bir zumda tarjima qiling. Maqolalar, yangiliklar va ijtimoiy tarmoqlar endi yanada tushunarli!</p>
                     
                     <div class="store-buttons">
@@ -386,7 +373,7 @@
             <div class="learning-showcase glass-panel fade-in-up" style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: center; padding: 60px; border-radius: 24px;">
                 
                 <div class="learning-info" style="order: 1;">
-                    <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); margin-bottom: 20px; display: inline-block;">Remu Akademiya</span>
+                    <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); margin-bottom: 20px; display: inline-block;">Remu akademiyasi</span>
                     <h2 style="font-size: 2.8rem; margin-bottom: 25px; line-height: 1.2; font-weight: 800;">Surdo tilini <span class="text-gradient">tizimli</span> o'rganing va sertifikat oling</h2>
                     <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 30px; line-height: 1.6;">O'zbek imo-ishora tilini noldan boshlab professional darajagacha o'zlashtiring. Bizning platforma qadam-baqadam ta'lim olishingizni kafolatlaydi.</p>
                     
@@ -396,7 +383,7 @@
                                 <i class="fa-solid fa-font"></i>
                             </div>
                             <div>
-                                <h4 style="font-size: 1.15rem; margin-bottom: 4px; font-family: var(--font-heading); color: var(--text-main);">Daktil Alifbosi va Iboralar</h4>
+                                <h4 style="font-size: 1.15rem; margin-bottom: 4px; font-family: var(--font-heading); color: var(--text-main);">Daktil alifbosi va iboralar</h4>
                                 <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;">Harflarni va ko'p ishlatiladigan iboralarni interaktiv mashqlar yordamida tez fursatda yod oling.</p>
                             </div>
                         </li>
@@ -405,7 +392,7 @@
                                 <i class="fa-solid fa-book-open"></i>
                             </div>
                             <div>
-                                <h4 style="font-size: 1.15rem; margin-bottom: 4px; font-family: var(--font-heading); color: var(--text-main);">Aqlli Video Lug'at</h4>
+                                <h4 style="font-size: 1.15rem; margin-bottom: 4px; font-family: var(--font-heading); color: var(--text-main);">Aqlli video lug'at</h4>
                                 <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;">5000+ so'zlardan iborat vizual va videoli ma'lumotlar bazasidan qulay foydalaning.</p>
                             </div>
                         </li>
@@ -414,7 +401,7 @@
                                 <i class="fa-solid fa-certificate"></i>
                             </div>
                             <div>
-                                <h4 style="font-size: 1.15rem; margin-bottom: 4px; font-family: var(--font-heading); color: var(--text-main);">Rasmiy Sertifikat</h4>
+                                <h4 style="font-size: 1.15rem; margin-bottom: 4px; font-family: var(--font-heading); color: var(--text-main);">Rasmiy sertifikat</h4>
                                 <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;">Kurs yakunida onlayn testdan muvaffaqiyatli o'tib, bilimingizni tasdiqlovchi sertifikatga ega bo'ling.</p>
                             </div>
                         </li>
@@ -446,7 +433,7 @@
                         
                         <div style="text-align: center; margin-bottom: 25px; position: relative;">
                             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Ushbu sertifikat topshirildi:</p>
-                            <h4 style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 2.2rem; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin: 0 20px; color: var(--text-main);">Ism Familiya</h4>
+                            <h4 style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 2.2rem; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin: 0 20px; color: var(--text-main);">Ism familiya</h4>
                         </div>
                         
                         <div style="text-align: center; margin-bottom: 30px;">

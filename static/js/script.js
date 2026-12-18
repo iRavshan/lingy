@@ -766,110 +766,204 @@ function simulateVideoSignScan(input) {
 
 
 // ======== HERO MOCKUP ANIMATION ENGINE ========
-(function heroMockupAnimation() {
-    const phaseMic = document.getElementById('hero-phase-mic');
-    const phaseText = document.getElementById('hero-phase-text');
-    const phaseVideo = document.getElementById('hero-phase-video');
-    const typedText = document.getElementById('hero-typed-text');
-    const statusDots = document.getElementById('hero-status-dots');
-    const statusLabel = document.getElementById('hero-status-label');
+// Simulates the real translator: speech is recorded, recognised word by word,
+// split into fingerspelling letters and played back as sign images.
+(function heroDemo() {
+    const root = document.getElementById('hero-mockup');
+    if (!root || !root.classList.contains('hero-demo')) return;
 
-    // Abort if elements not found (e.g. on about.html or learning.html)
-    if (!phaseMic || !phaseText || !phaseVideo) return;
+    const $ = (id) => document.getElementById(id);
+    const els = {
+        live: $('demo-live'), liveText: $('demo-live-text'),
+        input: $('demo-input'), mic: $('demo-mic'), wave: $('demo-wave'),
+        transcript: $('demo-transcript'), timer: $('demo-timer'),
+        glosses: $('demo-glosses'),
+        stage: $('demo-stage'), handA: $('demo-hand-a'), handB: $('demo-hand-b'),
+        caption: $('demo-caption'), play: $('demo-play'),
+        fill: $('demo-track-fill'), time: $('demo-time'),
+        steps: $('demo-steps'), status: $('demo-status-label'),
+    };
+    const imgBase = root.dataset.imgBase || '/static/img/hero/';
 
-    const textToType = '"Assalomu alaykum"';
-    const phases = [phaseMic, phaseText, phaseVideo];
-    const statusLabels = [
-        '1 / 3 — Nutqni yozib olish',
-        '2 / 3 — Matnga o\'girish',
-        '3 / 3 — Imo-ishora tarjimasi'
+    // Phrases whose letters have hand images in static/img/hero/
+    const PHRASES = [
+        { word: 'Salom', interim: ['sa', 'salo', 'salom'] },
+        { word: 'Rahmat', interim: ['rah', 'rahma', 'rahmat'] },
     ];
+    const LETTER_MS = 950;
 
-    function setActivePhase(index) {
-        phases.forEach((p, i) => {
-            if (i === index) {
-                p.style.display = 'flex';
-                setTimeout(() => p.classList.add('phase-active'), 50);
-            } else {
-                p.classList.remove('phase-active');
-                setTimeout(() => { p.style.display = 'none'; }, 500);
-            }
+    // Preload hand images once
+    const cache = {};
+    PHRASES.forEach(p => [...p.word.toLowerCase()].forEach(ch => {
+        if (!cache[ch]) { cache[ch] = new Image(); cache[ch].src = imgBase + ch + '.webp'; }
+    }));
+
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+    function setLive(state, text) {
+        els.live.className = 'demo-live' + (state ? ' is-' + state : '');
+        els.liveText.textContent = text;
+    }
+    function setStep(i, label) {
+        [...els.steps.children].forEach((d, k) => {
+            d.className = 'demo-step' + (k === i ? ' active' : k < i ? ' done' : '');
         });
-
-        // Update status dots
-        if (statusDots) {
-            const dots = statusDots.querySelectorAll('.status-dot');
-            dots.forEach((dot, i) => {
-                if (i <= index) {
-                    dot.style.borderColor = 'var(--primary)';
-                    dot.style.background = 'var(--primary)';
-                } else {
-                    dot.style.borderColor = 'var(--border-color)';
-                    dot.style.background = 'transparent';
-                }
-            });
-        }
-
-        if (statusLabel) {
-            statusLabel.textContent = statusLabels[index];
-        }
+        els.status.textContent = label;
     }
 
-    function typeText(callback) {
-        if (!typedText) return callback();
-        
-        let charIndex = 0;
-        typedText.innerHTML = '<span id="hero-text-cursor" style="display:inline-block;width:3px;height:35px;background:var(--primary);animation:blink-cursor 0.7s steps(1) infinite;margin-left:2px;"></span>';
-        
-        const cursor = typedText.querySelector('#hero-text-cursor');
-        
-        const interval = setInterval(() => {
-            if (charIndex < textToType.length) {
-                // Insert character before cursor
-                const charSpan = document.createElement('span');
-                charSpan.textContent = textToType[charIndex];
-                typedText.insertBefore(charSpan, cursor);
-                charIndex++;
-            } else {
-                clearInterval(interval);
-                if (callback) setTimeout(callback, 800);
-            }
+    // ---- Waveform: speech-like envelope drawn on canvas ----
+    const ctx = els.wave.getContext('2d');
+    let waveRAF = null, bars = [], speaking = false;
+    function sizeCanvas() {
+        const r = els.wave.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+        els.wave.width = Math.max(1, r.width * dpr); els.wave.height = Math.max(1, r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function drawWave(t) {
+        const w = els.wave.clientWidth, h = els.wave.clientHeight;
+        const gap = 3, bw = 2, n = Math.floor(w / (bw + gap));
+        // syllable-like bursts: two overlapping sines + noise, gated by `speaking`
+        const env = speaking ? Math.max(0, Math.sin(t / 140) * 0.5 + Math.sin(t / 53) * 0.35 + 0.35) : 0;
+        bars.push(0.06 + env * (0.55 + Math.random() * 0.45));
+        while (bars.length > n) bars.shift();
+        ctx.clearRect(0, 0, w, h);
+        const color = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#4c8dff';
+        ctx.fillStyle = color;
+        const offset = w - bars.length * (bw + gap);
+        bars.forEach((a, i) => {
+            const bh = Math.max(2, a * h * 0.9);
+            ctx.globalAlpha = 0.35 + 0.65 * (i / bars.length);
+            ctx.fillRect(offset + i * (bw + gap), (h - bh) / 2, bw, bh);
+        });
+        ctx.globalAlpha = 1;
+        waveRAF = requestAnimationFrame(drawWave);
+    }
+
+    function setTranscript(finalText, interimText, caret) {
+        els.transcript.innerHTML = '';
+        if (!finalText && !interimText) {
+            els.transcript.innerHTML = '<span class="demo-placeholder">Gapiring yoki matn kiriting…</span>';
+            return;
+        }
+        if (finalText) els.transcript.append(document.createTextNode(finalText));
+        if (interimText) {
+            const s = document.createElement('span'); s.className = 'demo-interim'; s.textContent = interimText;
+            els.transcript.append(s);
+        }
+        if (caret) { const c = document.createElement('span'); c.className = 'demo-caret'; els.transcript.append(c); }
+    }
+
+    function resetPlayer() {
+        els.stage.classList.remove('is-playing', 'is-loading');
+        els.handA.classList.remove('is-on'); els.handB.classList.remove('is-on');
+        els.caption.classList.remove('is-on');
+        els.fill.style.transition = 'none'; els.fill.style.width = '0';
+        els.play.className = 'fa-solid fa-play demo-play';
+        els.time.textContent = '0:00 / 0:00';
+    }
+
+    async function cycle(phrase) {
+        const letters = [...phrase.word.toUpperCase()];
+        const total = letters.length * LETTER_MS;
+
+        // ---------- 1. Listening ----------
+        resetPlayer();
+        els.glosses.innerHTML = '<span class="demo-gloss-hint">Tarjima ketma-ketligi shu yerda chiqadi</span>';
+        setTranscript('', '', false);
+        setStep(0, '1 / 3 — nutqni tinglash');
+        await wait(700);
+
+        setLive('rec', 'Yozilmoqda');
+        els.input.classList.add('is-rec'); els.mic.classList.add('is-rec');
+        bars = []; sizeCanvas(); speaking = false;
+        const recStart = performance.now();
+        const timerId = setInterval(() => { els.timer.textContent = fmt(performance.now() - recStart); }, 200);
+        cancelAnimationFrame(waveRAF); waveRAF = requestAnimationFrame(drawWave);
+        await wait(450); speaking = true;
+        await wait(1500); speaking = false;
+        await wait(500);
+
+        clearInterval(timerId);
+        els.input.classList.remove('is-rec'); els.mic.classList.remove('is-rec');
+        cancelAnimationFrame(waveRAF);
+
+        // Speech recogniser: interim hypotheses, then the final result
+        setLive('busy', 'Aniqlanmoqda');
+        for (const part of phrase.interim) { setTranscript('', part, true); await wait(260); }
+        setTranscript(phrase.word, '', false);
+        await wait(500);
+
+        // ---------- 2. Analysis ----------
+        setStep(1, '2 / 3 — matnni tahlil qilish');
+        setLive('busy', 'Tahlil');
+        els.glosses.innerHTML = '';
+        const word = document.createElement('span');
+        word.className = 'demo-word'; word.textContent = phrase.word.toUpperCase();
+        els.glosses.append(word);
+        els.stage.classList.add('is-loading');
+        await wait(450);
+        const chips = letters.map((l, i) => {
+            const c = document.createElement('span');
+            c.className = 'demo-chip'; c.textContent = l; c.style.animationDelay = (i * 90) + 'ms';
+            els.glosses.append(c);
+            return c;
+        });
+        await wait(letters.length * 90 + 500);
+
+        // ---------- 3. Sign playback ----------
+        setStep(2, '3 / 3 — imo-ishora ko\'rsatish');
+        setLive('play', 'Ijro');
+        els.stage.classList.remove('is-loading'); els.stage.classList.add('is-playing');
+        els.play.className = 'fa-solid fa-pause demo-play';
+        requestAnimationFrame(() => {
+            els.fill.style.transition = `width ${total}ms linear`;
+            els.fill.style.width = '100%';
+        });
+        const playStart = performance.now();
+        const timeId = setInterval(() => {
+            els.time.textContent = `${fmt(Math.min(performance.now() - playStart, total))} / ${fmt(total)}`;
         }, 100);
+
+        let front = els.handA, back = els.handB;
+        for (let i = 0; i < letters.length; i++) {
+            back.src = cache[letters[i].toLowerCase()].src;
+            back.classList.add('is-on'); front.classList.remove('is-on');
+            [front, back] = [back, front];
+            chips.forEach((c, k) => {
+                c.classList.toggle('is-current', k === i);
+                c.classList.toggle('is-done', k < i);
+            });
+            els.caption.innerHTML = `${phrase.word.toUpperCase()} · <b>${letters[i]}</b>`;
+            els.caption.classList.add('is-on');
+            await wait(LETTER_MS);
+        }
+        clearInterval(timeId);
+        els.time.textContent = `${fmt(total)} / ${fmt(total)}`;
+        chips.forEach(c => { c.classList.remove('is-current'); c.classList.add('is-done'); });
+        els.caption.innerHTML = `<b>${phrase.word}</b>`;
+        els.play.className = 'fa-solid fa-rotate-right demo-play';
+        setLive('', 'Tayyor');
+        await wait(1800);
     }
 
-    function runCycle() {
-        // Phase 1: Microphone (2.5s)
-        setActivePhase(0);
-
-        setTimeout(() => {
-            // Phase 2: Typing (wait for typing to finish)
-            setActivePhase(1);
-            setTimeout(() => {
-                typeText(() => {
-                    // Phase 3: Video (3s)
-                    setTimeout(() => {
-                        setActivePhase(2);
-                        
-                        // Wait, then restart
-                        setTimeout(() => {
-                            // Reset typed text for next cycle
-                            if (typedText) {
-                                typedText.innerHTML = '<span id="hero-text-cursor" style="display:inline-block;width:3px;height:35px;background:var(--primary);animation:blink-cursor 0.7s steps(1) infinite;margin-left:2px;"></span>';
-                            }
-                            runCycle();
-                        }, 4000);
-                    }, 500);
-                });
-            }, 600);
-        }, 3000);
+    async function run() {
+        let i = 0;
+        await wait(1200);
+        for (;;) {
+            // Pause while the tab is hidden or the mockup is off-screen
+            while (document.hidden || !visible) await wait(400);
+            await cycle(PHRASES[i % PHRASES.length]);
+            i++;
+        }
     }
 
-    // Kick off after page loads
-    setTimeout(() => {
-        setActivePhase(0);
-        phaseMic.classList.add('phase-active');
-        setTimeout(runCycle, 100);
-    }, 1500);
+    let visible = true;
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(root);
+    }
+    window.addEventListener('resize', () => sizeCanvas());
+    run();
 })();
 
 // ======== CHROME EXTENSION PREVIEW ANIMATION ========
