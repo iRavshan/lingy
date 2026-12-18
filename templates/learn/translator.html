@@ -122,30 +122,14 @@
                 </div>
                 
                 <div class="input-container" style="flex-grow: 1;">
-                    <textarea id="matn-kiritish" style="width: 100%; min-height: 200px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; color: var(--text-main); font-family: var(--font-body); resize: none; outline: none;" placeholder="Tarjima qilish uchun matnni shu yerga kiriting..." autofocus></textarea>
-                    <div class="char-count" id="char-count" style="text-align: right; font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">0 / 500</div>
+                    <textarea id="matn-kiritish" maxlength="500" style="width: 100%; min-height: 200px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; color: var(--text-main); font-family: var(--font-body); resize: none; outline: none;" placeholder="Tarjima qilish uchun matnni shu yerga kiriting..." autofocus></textarea>
                 </div>
 
-                <!-- Translation Mode Toggle -->
-                <div id="translation-mode-toggle" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(76, 141, 255,0.06); border-radius: 10px; margin: 10px 0; border: 1px solid var(--border-color);">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-bolt" id="realtime-icon" style="color: var(--text-muted); font-size: 0.9rem; transition: color 0.3s;"></i>
-                        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" id="realtime-label">Real-vaqt tarjima</span>
-                    </div>
-                    <label class="switch-toggle" style="position: relative; display: inline-block; width: 44px; height: 24px; cursor: pointer;">
-                        <input type="checkbox" id="realtime-toggle" style="opacity:0; width:0; height:0;">
-                        <span class="switch-slider" style="position:absolute; inset:0; background: var(--bg-card); border-radius: 24px; transition: 0.3s; border: 1px solid var(--border-color);"></span>
-                    </label>
-                </div>
                 
                 <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; gap: 10px; flex-wrap: wrap;">
                     <div style="display: flex; gap: 8px;">
                         <button id="nutq-kiritish" class="btn-outline btn-mic" title="Mikrofon orqali gapirish" style="padding: 10px 15px; font-size: 0.9rem;">
                             <i class="fa-solid fa-microphone"></i> <span>Gapirish</span>
-                        </button>
-                        <input type="file" id="audio-upload" accept="audio/*" style="display: none;" onchange="handleAudioUpload(this)">
-                        <button class="btn-outline" onclick="document.getElementById('audio-upload').click()" title="Tayyor audio faylni yuklash" style="padding: 10px 15px; font-size: 0.9rem;">
-                            <i class="fa-solid fa-file-audio"></i> <span>Fayl</span>
                         </button>
                     </div>
                     <button id="tarjima-qilish" class="btn-primary" style="padding: 10px 20px;">

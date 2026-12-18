@@ -1059,18 +1059,6 @@ textarea::placeholder {
     }
 }
 
-.char-count {
-    position: absolute;
-    bottom: 15px;
-    right: 15px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    background: var(--bg-card);
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-variant-numeric: tabular-nums;
-}
-
 .card-footer {
     display: flex;
     justify-content: space-between;
@@ -2174,26 +2162,6 @@ textarea.custom-input {
     100% { transform: scale(2); opacity: 0; }
 }
 
-/* Real-time Translation Toggle Switch */
-.switch-toggle input:checked + .switch-slider {
-    background: var(--success);
-    border-color: var(--success);
-}
-.switch-slider::before {
-    content: '';
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    left: 2px;
-    bottom: 2px;
-    background: white;
-    border-radius: 50%;
-    transition: 0.3s;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-}
-.switch-toggle input:checked + .switch-slider::before {
-    transform: translateX(20px);
-}
 /* ==========================================================================
    2026 refresh — layered on top of the original rules
    ========================================================================== */

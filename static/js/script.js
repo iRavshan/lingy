@@ -87,7 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---- Translator Logic (Mock) ----
     const textInput = document.getElementById('matn-kiritish');
-    const charCount = document.getElementById('char-count');
     const clearBtn = document.getElementById('clear-btn');
     const translateBtn = document.getElementById('tarjima-qilish');
     const micBtn = document.getElementById('nutq-kiritish');
@@ -96,141 +95,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const slVideo = document.getElementById('sl-video');
     const loadingOverlay = document.getElementById('loading-overlay');
     const videoStatus = document.getElementById('video-status');
+    // The status badge exists only on the /learn/ translator page
+    const setVideoStatus = (html, className) => {
+        if (!videoStatus) return;
+        videoStatus.innerHTML = html;
+        videoStatus.className = className;
+    };
     
     // Video controls
     const btnPlayPause = document.getElementById('btn-play-pause');
     const btnReplay = document.getElementById('btn-replay');
     const speedSelect = document.getElementById('speed-select');
 
-    const MAX_CHARS = 500;
-
-    // ---- Real-time Translation Toggle ----
-    const realtimeToggle = document.getElementById('realtime-toggle');
-    const realtimeIcon = document.getElementById('realtime-icon');
-    const realtimeLabel = document.getElementById('realtime-label');
-    let isRealtimeMode = false;
-    let realtimeDebounceTimer = null;
-
-    function updateRealtimeUI(enabled) {
-        isRealtimeMode = enabled;
-        if (realtimeIcon) realtimeIcon.style.color = enabled ? 'var(--success)' : 'var(--text-muted)';
-        if (realtimeLabel) realtimeLabel.style.color = enabled ? 'var(--success)' : 'var(--text-muted)';
-        
-        // Hide/show the translate button
-        if (translateBtn) {
-            translateBtn.style.display = enabled ? 'none' : '';
-        }
-
-        if (enabled && textInput && textInput.value.trim()) {
-            // Immediately translate what's already typed
-            showRealtimeLetter(textInput.value);
-        }
-    }
-
-    if (realtimeToggle) {
-        realtimeToggle.addEventListener('change', () => {
-            updateRealtimeUI(realtimeToggle.checked);
-        });
-    }
-
-    // Character count update + real-time translation
-    if (textInput && charCount) {
-        textInput.addEventListener('input', () => {
-            const length = textInput.value.length;
-            charCount.textContent = `${length} / ${MAX_CHARS}`;
-            
-            if (length > MAX_CHARS) {
-                textInput.value = textInput.value.substring(0, MAX_CHARS);
-                charCount.textContent = `${MAX_CHARS} / ${MAX_CHARS}`;
-                charCount.style.color = 'var(--danger)';
-            } else {
-                charCount.style.color = 'var(--text-muted)';
-            }
-
-            // Real-time translation mode
-            if (isRealtimeMode) {
-                clearTimeout(realtimeDebounceTimer);
-                realtimeDebounceTimer = setTimeout(() => {
-                    showRealtimeLetter(textInput.value);
-                }, 80);
-            }
-        });
-    }
-
-    // Show the last typed letter's sign image in real-time
-    function showRealtimeLetter(text) {
-        if (!text) { resetVideo(); return; }
-        
-        const imgSequenceBlock = document.getElementById('sl-image-sequence');
-        const currentImg = document.getElementById('current-sl-image');
-        const currentLetter = document.getElementById('current-sl-letter');
-        
-        if (!imgSequenceBlock || !currentImg || !currentLetter) return;
-        
-        // Stop any sequence playback
-        if (slPlaybackInterval) clearInterval(slPlaybackInterval);
-        isPlayingSl = false;
-        
-        // Get the last valid character
-        const validChars = 'abcdefghijklmnopqrstuvwxyz';
-        const raw = text.toLowerCase();
-        let lastChar = null;
-        
-        for (let i = raw.length - 1; i >= 0; i--) {
-            if (validChars.includes(raw[i])) {
-                lastChar = raw[i];
-                break;
-            } else if (raw[i] === ' ') {
-                lastChar = ' ';
-                break;
-            }
-        }
-        
-        if (!lastChar) return;
-        
-        // Show the image container
-        videoPlaceholder.style.display = 'none';
-        slVideo.style.display = 'none';
-        imgSequenceBlock.style.display = 'flex';
-        
-        videoStatus.innerHTML = '<i class="fa-solid fa-bolt" style="color:var(--success)"></i> Real-vaqt';
-        videoStatus.className = 'status-badge ready';
-        
-        // Smooth transition
-        currentImg.style.opacity = '0';
-        setTimeout(() => {
-            if (lastChar === ' ') {
-                currentImg.src = '';
-                currentLetter.innerText = '_';
-            } else {
-                currentImg.src = `/static/img/alphabet/${lastChar}.png`;
-                currentLetter.innerText = lastChar;
-                currentImg.onerror = function() { this.src = ''; };
-            }
-            currentImg.style.opacity = '1';
-        }, 100);
-        
-        // Also prepare the full sequence for replay
-        slSequence = [];
-        for (let i = 0; i < raw.length; i++) {
-            if (validChars.includes(raw[i])) {
-                slSequence.push({ char: raw[i], type: 'letter' });
-            } else if (raw[i] === ' ') {
-                slSequence.push({ char: ' ', type: 'space' });
-            }
-        }
-        slCurrentIndex = slSequence.length - 1;
-        
-        enableVideoControls();
-        const btnPlay = document.getElementById('btn-play-pause');
-        if (btnPlay) btnPlay.innerHTML = '<i class="fa-solid fa-play"></i>';
-    }
-
     // Clear Button
     if (clearBtn && textInput) {
         clearBtn.addEventListener('click', () => {
             textInput.value = '';
-            if (charCount) charCount.textContent = `0 / ${MAX_CHARS}`;
             resetVideo();
             showToast('Matn tozalandi', 'success');
         });
@@ -271,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (textInput) {
                     const existingText = textInput.dataset.prevText || '';
-                    textInput.value = existingText + finalTranscript + interimTranscript;
+                    textInput.value = (existingText + finalTranscript + interimTranscript).slice(0, textInput.maxLength);
                     const ev = new Event('input', { bubbles: true });
                     textInput.dispatchEvent(ev);
                 }
@@ -356,10 +236,42 @@ document.addEventListener('DOMContentLoaded', () => {
     let slCurrentIndex = 0;
     let slSequence = [];
     let isPlayingSl = false;
+    let slLoadingTimer = null;
+    let slFrameTimer = null;
+    const slImageUrl = char => `/static/img/alphabet/${encodeURIComponent(char)}.png`;
+
+    // Uzbek Latin letters; digraphs (sh, ch, ng, o', g') are single signs
+    function tokenizeUz(text) {
+        const raw = text.toLowerCase().replace(/[\u2018\u2019\u02BB\u02BC`\u00B4]/g, "'").replace(/\s+/g, ' ');
+        return (raw.match(/sh|ch|ng|o'|g'|[a-z]| /g) || [])
+            .map(char => ({ char, type: char === ' ' ? 'space' : 'letter' }));
+    }
+
+    function setPlayIcon(playing) {
+        const btn = document.getElementById('btn-play-pause');
+        if (btn) btn.innerHTML = `<i class="fa-solid fa-${playing ? 'pause' : 'play'}"></i>`;
+    }
+
+    function pauseSl() {
+        clearInterval(slPlaybackInterval);
+        isPlayingSl = false;
+        setPlayIcon(false);
+    }
 
     function startTranslationMock(textToTranslate) {
         if(!textToTranslate && textInput) textToTranslate = textInput.value.trim();
         if(!textToTranslate) return;
+
+        clearInterval(slPlaybackInterval);
+        clearTimeout(slLoadingTimer);
+        isPlayingSl = false;
+        slSequence = tokenizeUz(textToTranslate);
+        slCurrentIndex = 0;
+        if (!slSequence.some(s => s.type === 'letter')) {
+            resetVideo();
+            showToast("Matnda o'zbek lotin harflari topilmadi", 'error');
+            return;
+        }
 
         // UI Updates
         videoPlaceholder.style.display = 'none';
@@ -369,34 +281,16 @@ document.addEventListener('DOMContentLoaded', () => {
         
         loadingOverlay.style.display = 'flex';
         
-        videoStatus.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Tayyorlanmoqda';
-        videoStatus.className = 'status-badge loading';
+        setVideoStatus('<i class="fa-solid fa-circle-notch fa-spin"></i> Tayyorlanmoqda', 'status-badge loading');
         
         disableVideoControls();
 
-        // Stop any ongoing playback
-        if (slPlaybackInterval) clearInterval(slPlaybackInterval);
-
-        // Prepare sequence mapping
-        const rawText = textToTranslate.toLowerCase();
-        slSequence = [];
-        
-        // Very basic tokenizer for Uzbek latin (treating ch, sh, o', g' would require slightly complex processing, let's keep it letter by letter for simplicity or basic mapping)
-        const validChars = 'abcdefghijklmnopqrstuvwxyz'.split('');
-        
-        for (let i = 0; i < rawText.length; i++) {
-            let char = rawText[i];
-            
-            // Handle basic multi-char like sh, ch, ng if needed. For now simple character fallback
-            if (validChars.includes(char)) {
-                slSequence.push({ char: char, type: 'letter' });
-            } else if (char === ' ') {
-                slSequence.push({ char: ' ', type: 'space' });
-            }
-        }
+        // Warm the cache so frames don't flash while playing
+        new Set(slSequence.filter(s => s.type === 'letter').map(s => s.char))
+            .forEach(char => { new Image().src = slImageUrl(char); });
 
         // Simulate network delay
-        setTimeout(() => {
+        slLoadingTimer = setTimeout(() => {
             loadingOverlay.style.display = 'none';
             if (imgSequenceBlock) {
                 imgSequenceBlock.style.display = 'flex';
@@ -404,11 +298,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 slVideo.style.display = 'none';
             }
             
-            videoStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i> Tayyor';
-            videoStatus.className = 'status-badge ready';
+            setVideoStatus('<i class="fa-solid fa-circle-check"></i> Tayyor', 'status-badge ready');
             
             enableVideoControls();
-            showToast('Tarjima muvaffaqiyatli yakunlandi', 'success');
             
             // Auto start playing
             slCurrentIndex = 0;
@@ -418,99 +310,82 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function playSlSequence() {
+        if (slSequence.length === 0) return;
+        clearInterval(slPlaybackInterval);
         const speed = speedSelect ? parseFloat(speedSelect.value) : 1;
-        const intervalMs = 1500 / speed; // Base 1.5s per letter
-        
-        const currentImg = document.getElementById('current-sl-image');
-        const currentLetter = document.getElementById('current-sl-letter');
-        const imgSequenceBlock = document.getElementById('sl-image-sequence');
 
-        if (!currentImg || !currentLetter || slSequence.length === 0) return;
-        
-        if (btnPlayPause) {
-            btnPlayPause.innerHTML = '<i class="fa-solid fa-pause"></i>';
-        }
-
-        // Immediate first render
+        isPlayingSl = true;
+        setPlayIcon(true);
         renderSlFrame();
 
         slPlaybackInterval = setInterval(() => {
-            slCurrentIndex++;
-            if (slCurrentIndex >= slSequence.length) {
-                clearInterval(slPlaybackInterval);
-                isPlayingSl = false;
-                if (btnPlayPause) btnPlayPause.innerHTML = '<i class="fa-solid fa-play"></i>';
-                // Don't auto-reset, just stop at the end or clear
-                setTimeout(() => {
-                    currentImg.style.opacity = '0';
-                    currentLetter.innerText = '';
-                }, 1000);
+            if (slCurrentIndex >= slSequence.length - 1) {
+                pauseSl(); // the last sign stays on screen
                 return;
             }
+            slCurrentIndex++;
             renderSlFrame();
-        }, intervalMs);
+        }, 1500 / speed); // base 1.5s per letter
     }
 
     function renderSlFrame() {
         const currentImg = document.getElementById('current-sl-image');
-        const currentLetter = document.getElementById('current-sl-letter');
+        const currentLetter = document.getElementById('current-sl-letter'); // learn page only
         const item = slSequence[slCurrentIndex];
-        
-        // Smooth transition effect
+        if (!item || !currentImg) return;
+
         currentImg.style.opacity = '0';
-        
-        setTimeout(() => {
+        clearTimeout(slFrameTimer);
+        slFrameTimer = setTimeout(() => {
             if (item.type === 'space') {
-                currentImg.src = '';
-                currentLetter.innerText = '_';
-            } else {
-                currentImg.src = `/static/img/alphabet/${item.char}.png`;
-                currentLetter.innerText = item.char;
-                
-                // Fallback for missing images
-                currentImg.onerror = function() {
-                    this.src = ''; // Clear broken image icon
-                    currentLetter.innerText = item.char; // Let the text remain
-                };
+                currentImg.removeAttribute('src');
+                if (currentLetter) currentLetter.innerText = '';
+                return;
             }
-            currentImg.style.opacity = '1';
+            if (currentLetter) currentLetter.innerText = item.char;
+            currentImg.onload = () => { currentImg.alt = item.char; currentImg.style.opacity = '1'; };
+            currentImg.onerror = () => { currentImg.removeAttribute('src'); };
+            currentImg.src = slImageUrl(item.char);
         }, 150);
     }
 
     function toggleSlPlayback() {
-        if (!slSequence || slSequence.length === 0) return;
-        
+        if (slSequence.length === 0) return;
         if (isPlayingSl) {
-            clearInterval(slPlaybackInterval);
-            isPlayingSl = false;
-            if (btnPlayPause) btnPlayPause.innerHTML = '<i class="fa-solid fa-play"></i>';
+            pauseSl();
         } else {
-            if (slCurrentIndex >= slSequence.length) {
-                slCurrentIndex = 0; // restart if at end
-            }
-            isPlayingSl = true;
+            if (slCurrentIndex >= slSequence.length - 1) slCurrentIndex = 0; // restart from the end
             playSlSequence();
         }
     }
 
-    if (btnPlayPause) {
-        // remove old listener if any and add new
-        const newBtnPlay = btnPlayPause.cloneNode(true);
-        btnPlayPause.parentNode.replaceChild(newBtnPlay, btnPlayPause);
-        newBtnPlay.addEventListener('click', toggleSlPlayback);
-        // Note: we can't reliably update `btnPlayPause` variable references unless we reload or just modify existing
-    }
-    
-    // Better hook for events
-    document.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-play-pause')) toggleSlPlayback();
-        if (e.target.closest('#btn-replay')) {
-            if (slPlaybackInterval) clearInterval(slPlaybackInterval);
+    if (btnPlayPause) btnPlayPause.addEventListener('click', toggleSlPlayback);
+    if (btnReplay) {
+        btnReplay.addEventListener('click', () => {
             slCurrentIndex = 0;
-            isPlayingSl = true;
             playSlSequence();
-        }
+        });
+    }
+    if (speedSelect) {
+        speedSelect.addEventListener('change', () => { if (isPlayingSl) playSlSequence(); });
+    }
+
+    // Example phrases and the Ctrl/Cmd + Enter shortcut
+    document.querySelectorAll('[data-tx-example]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            textInput.value = btn.dataset.txExample;
+            textInput.dispatchEvent(new Event('input', { bubbles: true }));
+            startTranslationMock();
+        });
     });
+    if (textInput) {
+        textInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                translateBtn.click();
+            }
+        });
+    }
 
     function resetVideo() {
         videoPlaceholder.style.display = 'flex';
@@ -519,12 +394,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (imgSequenceBlock) imgSequenceBlock.style.display = 'none';
         
         loadingOverlay.style.display = 'none';
-        if (slPlaybackInterval) clearInterval(slPlaybackInterval);
+        clearInterval(slPlaybackInterval);
+        clearTimeout(slLoadingTimer);
         slSequence = [];
+        slCurrentIndex = 0;
         isPlayingSl = false;
         
-        videoStatus.innerHTML = '<i class="fa-solid fa-circle"></i> Kutmoqda';
-        videoStatus.className = 'status-badge';
+        setVideoStatus('<i class="fa-solid fa-circle"></i> Kutmoqda', 'status-badge');
         
         disableVideoControls();
     }
@@ -607,43 +483,6 @@ function switchAppMode(mode) {
 }
 
 
-
-// Bridge: global simulateTranslation triggers the scoped startTranslationMock via button click
-function simulateTranslation() {
-    const btn = document.getElementById('tarjima-qilish');
-    if (btn) btn.click();
-}
-
-
-// Audio upload logic for Text-to-SL Mode
-function handleAudioUpload(input) {
-    if (input.files && input.files[0]) {
-        window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Audio tahlil qilinmoqda...', type: 'success'}}));
-        
-        // Disable text area temporarily
-        const textarea = document.getElementById('matn-kiritish');
-        textarea.disabled = true;
-        textarea.value = 'Audio tinglanmoqda va matnga o\'girilmoqda...';
-
-        setTimeout(() => { 
-            textarea.disabled = false;
-            textarea.value = "Assalomu alaykum, bu siz yuklagan audio xabarning matn ko'rinishi."; 
-            
-            const charCount = document.getElementById('char-count');
-            if (charCount) {
-                charCount.innerText = textarea.value.length + ' / 500';
-            }
-            
-            window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Audio muvaffaqiyatli matnga o\'girildi!', type: 'success'}})); 
-            
-            // Automatically launch translation via button click
-            simulateTranslation();
-        }, 2000);
-        
-        // Reset input to allow submitting the same file again if wanted
-        input.value = '';
-    }
-}
 
 // ============== SIGN TO TEXT LOGIC ==============
 

@@ -14,11 +14,6 @@
 
         <div class="container hero-content">
             <div class="hero-text-area">
-                <a href="{% url 'path' %}" class="hero-pill reveal">
-                    <span class="hero-pill-tag">Yangi</span>
-                    Interaktiv darslar va kunlik streak
-                    <i class="fa-solid fa-arrow-right"></i>
-                </a>
                 <h1 class="reveal" style="--d: 1">
                     Muloqotni <br>
                     <span class="text-gradient">chegarasiz</span> qilamiz
@@ -115,7 +110,7 @@
                     <span class="how-num">01</span>
                     <div class="how-icon"><i class="fa-solid fa-microphone-lines"></i></div>
                     <h3>Gapiring yoki yozing</h3>
-                    <p>Mikrofon orqali ayting, audio fayl yuklang yoki matnni kiriting.</p>
+                    <p>Mikrofon orqali ayting yoki matnni kiriting.</p>
                 </li>
                 <li class="how-step reveal" style="--d: 1">
                     <span class="how-num">02</span>
@@ -153,109 +148,59 @@
 
             <div class="home-app-panel reveal" style="--d: 1">
             <!-- MODE 1: Text to Sign Language -->
-            <div id="mode-text-to-sl" class="app-grid mode-section active">
-                <!-- Text Input Card -->
-                <div class="glass-card input-card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            <i class="fa-solid fa-keyboard text-primary"></i> 
-                            <h3>O'zbekcha kiritish</h3>
-                        </div>
-                        <div class="input-actions-top">
-                            <button id="clear-btn" class="btn-icon" title="Tozalash">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <div class="input-container" style="flex-grow: 1;">
-                        <textarea id="matn-kiritish" placeholder="Tarjima qilish uchun matnni shu yerga kiriting..."></textarea>
-                        <div class="char-count" id="char-count">0 / 500</div>
-                    </div>
-
-                    <!-- Translation Mode Toggle -->
-                    <div id="translation-mode-toggle" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: rgba(76, 141, 255,0.06); border-radius: 10px; margin: 0 0 8px 0; border: 1px solid var(--border-color);">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-bolt" id="realtime-icon" style="color: var(--text-muted); font-size: 0.9rem; transition: color 0.3s;"></i>
-                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" id="realtime-label">Real-vaqt tarjima</span>
-                        </div>
-                        <label class="switch-toggle" style="position: relative; display: inline-block; width: 44px; height: 24px; cursor: pointer;">
-                            <input type="checkbox" id="realtime-toggle" style="opacity:0; width:0; height:0;">
-                            <span class="switch-slider" style="position:absolute; inset:0; background: rgba(255,255,255,0.1); border-radius: 24px; transition: 0.3s; border: 1px solid var(--border-color);"></span>
-                        </label>
-                    </div>
-                    
-                    <div class="card-footer">
-                        <div style="display: flex; gap: 10px;">
-                            <button id="nutq-kiritish" class="btn-outline btn-mic" title="Mikrofon orqali gapirish">
-                                <i class="fa-solid fa-microphone"></i> <span>Gapirish</span>
-                            </button>
-                            <!-- Audio upload -->
-                            <input type="file" id="audio-upload" accept="audio/*" style="display: none;" onchange="handleAudioUpload(this)">
-                            <button class="btn-outline" onclick="document.getElementById('audio-upload').click()" title="Tayyor audio faylni yuklash">
-                                <i class="fa-solid fa-file-audio"></i> <span>Audio yuklash</span>
-                            </button>
-                        </div>
-                        <button id="tarjima-qilish" class="btn-primary">
-                            Tarjima qilish <i class="fa-solid fa-language"></i>
+            <div id="mode-text-to-sl" class="tx mode-section active">
+                <!-- Compose -->
+                <section class="tx-compose" aria-label="Matn kiritish">
+                    <header class="tx-bar">
+                        <span class="tx-lang"><i class="fa-solid fa-keyboard"></i> O'zbekcha matn</span>
+                        <button id="clear-btn" class="tx-icon-btn" type="button" title="Tozalash" aria-label="Tozalash">
+                            <i class="fa-solid fa-xmark"></i>
                         </button>
-                    </div>
-                </div>
+                    </header>
 
-                <!-- Video Result Card -->
-                <div class="glass-card video-card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            <i class="fa-solid fa-video text-primary"></i> 
-                            <h3>Imo-ishora videosi</h3>
-                        </div>
-                        <span class="status-badge" id="video-status">
-                            <i class="fa-solid fa-circle"></i> Kutmoqda
-                        </span>
+                    <textarea id="matn-kiritish" class="tx-input" maxlength="500" aria-label="Tarjima qilinadigan matn"
+                              placeholder="Nimani imo-ishorada ko'rsatamiz?"></textarea>
+
+                    <div class="tx-examples" aria-label="Misollar">
+                        <span>Sinab ko'ring:</span>
+                        <button type="button" data-tx-example="Salom">Salom</button>
+                        <button type="button" data-tx-example="Rahmat">Rahmat</button>
+                        <button type="button" data-tx-example="Yaxshimisiz">Yaxshimisiz</button>
+                        <button type="button" data-tx-example="Do'stim">Do'stim</button>
                     </div>
-                    
-                    <div class="video-container">
-                        <div class="video-placeholder" id="video-placeholder">
-                            <div class="placeholder-content">
-                                <div class="icon-pulse-wrapper">
-                                    <i class="fa-solid fa-play"></i>
-                                </div>
-                                <p>Tarjimani ko'rish uchun matn kiriting</p>
+
+                    <footer class="tx-tools">
+                        <button id="nutq-kiritish" class="tx-tool btn-mic" type="button" title="Mikrofon orqali gapirish">
+                            <i class="fa-solid fa-microphone"></i> <span>Gapirish</span>
+                        </button>
+                        <button id="tarjima-qilish" class="btn-primary tx-submit" type="button" title="Ctrl + Enter">
+                            Tarjima qilish <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </footer>
+                </section>
+
+                <!-- Stage -->
+                <section class="tx-stage" aria-label="Imo-ishora">
+                    <div class="tx-screen">
+                        <div class="tx-empty" id="video-placeholder">
+                            <div class="tx-empty-hands" aria-hidden="true">
+                                <img src="{% static 'img/hero/a.webp' %}" alt="">
+                                <img src="{% static 'img/hero/l.webp' %}" alt="">
+                                <img src="{% static 'img/hero/o.webp' %}" alt="">
                             </div>
+                            <p>Matn yozing, ishoralar shu yerda jonlanadi</p>
                         </div>
                         <video id="sl-video" style="display: none;" playsinline></video>
-                        <div id="sl-image-sequence" style="display: none; width: 100%; height: 100%; min-height: 250px; background: var(--bg-secondary); border-radius: 12px; position: relative; overflow: hidden; align-items: center; justify-content: center;">
-                            <img id="current-sl-image" src="" style="max-height: 100%; max-width: 100%; object-fit: contain; transition: opacity 0.2s ease-in-out; opacity: 1;">
-                            <div id="current-sl-letter" style="position: absolute; bottom: 20px; font-size: 2.5rem; color: #fff; font-family: var(--font-heading); font-weight: 800; text-transform: uppercase;"></div>
+                        <div id="sl-image-sequence" class="tx-sequence" style="display: none;">
+                            <img id="current-sl-image" alt="">
                         </div>
-                        <div class="loading-overlay" id="loading-overlay" style="display: none;">
-                            <div class="spinner"></div>
+                        <div class="tx-loading" id="loading-overlay" style="display: none;">
+                            <div class="tx-dots"><span></span><span></span><span></span></div>
                             <p>Tarjima qilinmoqda...</p>
                         </div>
                     </div>
-                    
-                    <div class="video-controls">
-                        <div class="playback-controls">
-                            <button class="btn-icon" id="btn-replay" disabled title="Boshidan">
-                                <i class="fa-solid fa-rotate-left"></i>
-                            </button>
-                            <button class="btn-icon btn-play-pause" id="btn-play-pause" disabled>
-                                <i class="fa-solid fa-play"></i>
-                            </button>
-                        </div>
-                        
-                        <div class="speed-control">
-                            <i class="fa-solid fa-gauge-high"></i>
-                            <select id="speed-select" class="custom-select" disabled>
-                                <option value="0.5">0.5x</option>
-                                <option value="0.75">0.75x</option>
-                                <option value="1" selected>1x</option>
-                                <option value="1.25">1.25x</option>
-                                <option value="1.5">1.5x</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
+
+                </section>
             </div>
 
 
