@@ -77,9 +77,9 @@ def build_questions(lesson):
     pool = []
     for letter in targets:
         if letter.image:
-            pool.append(('image', letter, "Ushbu imo-ishora qaysi harfni bildiradi?"))
+            pool.append(('image', letter, "Uşbu imo-işora qaysi harfni bildiradi?"))
         if letter.video:
-            pool.append(('video', letter, "Ushbu ishora qaysi harf?"))
+            pool.append(('video', letter, "Uşbu işora qaysi harf?"))
     random.shuffle(pool)
     if lesson.question_count:
         pool = pool[:lesson.question_count]

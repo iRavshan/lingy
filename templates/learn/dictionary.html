@@ -1,600 +1,12 @@
 {% extends 'learn/_base.html' %}
 {% load static %}
-{% block title %}Lug'at{% endblock %}
+{% block title %}Luğat{% endblock %}
 {% block content %}
-    <style>
-
-
-        /* === Hero === */
-        .page-hero {
-            text-align: center;
-            padding: 50px 24px 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        .page-hero h1 {
-            font-family: var(--font-heading);
-            font-size: 2.8rem;
-            font-weight: 800;
-            margin-bottom: 12px;
-        }
-        .page-hero h1 span {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .page-hero p {
-            color: var(--text-muted);
-            font-size: 1.1rem;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-
-        /* === Search Bar === */
-        .search-section {
-            max-width: 600px;
-            margin: 0px auto 30px;
-            padding: 0 24px;
-        }
-        .search-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--bg-card);
-            border: 1.5px solid var(--border-color);
-            border-radius: 16px;
-            padding: 14px 22px;
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-        .search-wrapper:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 0 20px rgba(76, 141, 255,0.1);
-        }
-        .search-wrapper i { color: var(--text-muted); font-size: 1.1rem; }
-        .search-wrapper input {
-            flex: 1;
-            background: none;
-            border: none;
-            outline: none;
-            color: var(--text-main);
-            font-size: 1rem;
-            font-family: var(--font-body);
-        }
-        .search-wrapper input::placeholder { color: var(--text-muted); opacity: 0.5; }
-        .search-clear {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 1rem;
-            display: none;
-            transition: color 0.2s;
-        }
-        .search-clear:hover { color: var(--danger); }
-        .search-count {
-            text-align: center;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-top: 12px;
-            opacity: 0.7;
-        }
-
-        /* Horizontal categories removed, grid acts as category menu */
-
-        /* === Words Grid === */
-        .words-section {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px 60px;
-        }
-        .words-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-            gap: 16px;
-        }
-
-        /* === Word Card === */
-        .word-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 20px 16px 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-        .word-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(76, 141, 255,0.06), rgba(31, 194, 176,0.04));
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .word-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-4px);
-            box-shadow: 0 12px 30px rgba(76, 141, 255, 0.15);
-        }
-        .word-card:hover::before { opacity: 1; }
-
-        .word-emoji {
-            font-size: 3rem;
-            margin-bottom: 10px;
-            display: block;
-            position: relative;
-            z-index: 1;
-            filter: drop-shadow(0 3px 8px rgba(0,0,0,0.3));
-        }
-
-        .word-uz {
-            font-family: var(--font-heading);
-            font-size: 1.15rem;
-            font-weight: 700;
-            margin-bottom: 4px;
-            position: relative;
-            z-index: 1;
-        }
-        .word-card:hover .word-uz {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .word-en {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            position: relative;
-            z-index: 1;
-        }
-
-        /* === No Results === */
-        .no-results {
-            text-align: center;
-            padding: 80px 20px;
-            display: none;
-        }
-        .no-results .nr-icon {
-            font-size: 4rem;
-            margin-bottom: 16px;
-            opacity: 0.3;
-        }
-        .no-results h3 {
-            font-family: var(--font-heading);
-            font-weight: 700;
-            margin-bottom: 8px;
-            font-size: 1.3rem;
-        }
-        .no-results p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        /* === Detail Modal === */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(8px);
-            z-index: 1000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .modal-overlay.active { display: flex; }
-
-        .modal-wrapper {
-            display: flex;
-            align-items: stretch;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
-            overflow: hidden;
-            animation: modalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            max-width: 95vw;
-        }
-
-        .modal-card {
-            width: 100vw;
-            max-width: 440px;
-            text-align: center;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-            background: var(--bg-secondary);
-        }
-        @keyframes modalIn {
-            from { transform: scale(0.85); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .practice-panel {
-            width: 0;
-            opacity: 0;
-            background: var(--bg-card);
-            border-left: 1px dashed transparent;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            overflow: hidden;
-            white-space: nowrap;
-        }
-        .modal-wrapper.practice-active .practice-panel {
-            width: 700px;
-            opacity: 1;
-            padding: 30px;
-            border-left-color: var(--border-color);
-            white-space: normal;
-        }
-
-        .btn-practice {
-            width: 100%;
-            padding: 12px;
-            margin-top: 20px;
-            background: linear-gradient(135deg, var(--primary), #3474ec);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-family: var(--font-heading);
-            font-size: 1.05rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: 0.2s;
-            box-shadow: 0 4px 15px rgba(76, 141, 255,0.25);
-        }
-        .btn-practice:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(76, 141, 255,0.4);
-        }
-
-        .webcam-container {
-            flex-grow: 1;
-            background: #000;
-            border-radius: 16px;
-            overflow: hidden;
-            position: relative;
-            min-height: 200px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
-            border: 1px solid var(--border-color);
-        }
-        .webcam-container video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transform: scaleX(-1);
-        }
-        .webcam-overlay {
-            position: absolute;
-            color: white;
-            font-size: 0.9rem;
-            opacity: 0.7;
-        }
-
-        .modal-video-header {
-            width: 100%;
-            height: 240px;
-            background: #000;
-            position: relative;
-        }
-        .modal-video-header video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .modal-video-controls {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .modal-btn-icon {
-            background: rgba(0,0,0,0.5);
-            color: white;
-            border: none;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            cursor: pointer;
-            backdrop-filter: blur(4px);
-            transition: background 0.2s;
-        }
-        .modal-btn-icon:hover { background: rgba(0,0,0,0.8); }
-
-        .modal-body {
-            padding: 30px;
-            background: var(--bg-secondary);
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .modal-syllables {
-            font-family: var(--font-body);
-            font-size: 1.1rem;
-            letter-spacing: 2px;
-            color: var(--text-main);
-            opacity: 0.6;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-
-        .modal-word-uz {
-            font-family: var(--font-heading);
-            font-size: 2.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 4px;
-        }
-
-        .modal-word-en {
-            color: var(--text-muted);
-            font-size: 1rem;
-            margin-bottom: 20px;
-        }
-
-        .modal-nav {
-            margin-top: 20px;
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-        }
-        .modal-nav button {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-card);
-            color: var(--text-muted);
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .modal-nav button:hover {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        /* === Word Card Image === */
-        .word-card-img {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto 10px;
-            border-radius: 12px;
-            overflow: hidden;
-            position: relative;
-            z-index: 1;
-        }
-        .word-card-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        /* === Practice/Quiz Banners === */
-        .fc-banners {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            max-width: 900px;
-            margin: 10px auto 40px;
-            padding: 0 24px;
-        }
-        .fc-banner {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 28px 30px;
-            border-radius: 18px;
-            border: 1px solid var(--border-color);
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-            color: inherit;
-        }
-        .fc-banner:hover { transform: translateY(-3px); }
-        .fc-banner-practice {
-            background: linear-gradient(145deg, rgba(76, 141, 255,0.08), rgba(76, 141, 255,0.02));
-        }
-        .fc-banner-practice:hover {
-            background: linear-gradient(145deg, rgba(76, 141, 255,0.14), rgba(76, 141, 255,0.05));
-            box-shadow: 0 10px 30px rgba(76, 141, 255,0.15);
-        }
-        .fc-banner-quiz {
-            background: linear-gradient(145deg, rgba(245,158,11,0.08), rgba(239,68,68,0.02));
-        }
-        .fc-banner-quiz:hover {
-            background: linear-gradient(145deg, rgba(245,158,11,0.14), rgba(239,68,68,0.05));
-            box-shadow: 0 10px 30px rgba(245,158,11,0.15);
-        }
-        .fc-banner-icon {
-            width: 56px; height: 56px;
-            border-radius: 16px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.4rem;
-            flex-shrink: 0;
-        }
-        .fc-banner-practice .fc-banner-icon {
-            background: var(--primary-light);
-            color: var(--primary);
-        }
-        .fc-banner-quiz .fc-banner-icon {
-            background: rgba(245,158,11,0.12);
-            color: #f59e0b;
-        }
-        .fc-banner-text h3 {
-            font-family: var(--font-heading);
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-        .fc-banner-text p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            line-height: 1.4;
-            margin: 0;
-        }
-        .fc-banner-arrow {
-            margin-left: auto;
-            color: var(--text-muted);
-            font-size: 1rem;
-            transition: transform 0.2s;
-            flex-shrink: 0;
-        }
-        .fc-banner:hover .fc-banner-arrow { transform: translateX(4px); }
-
-        /* === Spell Animation === */
-        .btn-spell {
-            width: 100%;
-            padding: 10px;
-            margin-top: 8px;
-            background: rgba(245,158,11,0.1);
-            color: #f59e0b;
-            border: 1px solid rgba(245,158,11,0.3);
-            border-radius: 12px;
-            font-family: var(--font-heading);
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: 0.2s;
-        }
-        .btn-spell:hover {
-            background: rgba(245,158,11,0.18);
-            transform: translateY(-1px);
-        }
-
-        .spell-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.85);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 20;
-            border-radius: 24px;
-            gap: 20px;
-        }
-        .spell-overlay.active { display: flex; }
-        .spell-letter-display {
-            width: 180px;
-            height: 180px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .spell-letter-display img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            transition: opacity 0.3s;
-        }
-        .spell-current-letter {
-            font-family: var(--font-heading);
-            font-size: 3rem;
-            font-weight: 800;
-            color: white;
-        }
-        .spell-word-track {
-            display: flex;
-            gap: 6px;
-            font-family: var(--font-heading);
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
-        .spell-word-track span {
-            color: rgba(255,255,255,0.25);
-            transition: color 0.3s;
-        }
-        .spell-word-track span.active {
-            color: #f59e0b;
-        }
-        .spell-word-track span.done {
-            color: rgba(255,255,255,0.7);
-        }
-        .spell-close {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: rgba(255,255,255,0.1);
-            border: none;
-            color: white;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .spell-close:hover { background: rgba(255,255,255,0.2); }
-
-        /* === Responsive === */
-        @media (max-width: 992px) {
-            .app-layout { flex-direction: column; }
-            .sidebar { display: none; }
-            .right-panel { display: none; }
-            .main-content { border-right: none; max-width: 100%; }
-            .mobile-top-bar { display: flex; }
-            .bottom-nav { display: block; }
-        }
-        @media (max-width: 768px) {
-            .page-hero h1 { font-size: 2rem; }
-            .words-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-            .modal-wrapper { flex-direction: column; overflow-y: auto; max-height: 90vh; }
-            .practice-panel { width: 100%; max-height: 0; opacity: 0; padding: 0 !important; border-left: none; border-top: 1px dashed transparent; transition: max-height 0.4s, opacity 0.3s, padding 0.3s; }
-            .modal-wrapper.practice-active .practice-panel { width: 100%; max-height: 800px; opacity: 1; border-top-color: var(--border-color); padding: 20px !important; }
-            .modal-wrapper.practice-active .modal-video-header,
-            .modal-wrapper.practice-active .modal-nav { display: none !important; }
-            .fc-banners { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 480px) {
-            .words-grid { grid-template-columns: repeat(2, 1fr); }
-            .modal-wrapper { width: 95vw; border-radius: 20px; }
-            .modal-card { width: 100%; max-width: 100%; }
-            .modal-video-header { height: 200px; }
-            .modal-body { padding: 20px; }
-            .modal-word-uz { font-size: 2rem; }
-            .modal-nav button { width: 40px; height: 40px; }
-            .modal-wrapper.practice-active .practice-panel { padding: 15px; }
-        }
-    </style>
 
     <section class="page-hero">
-        <h1>Kundalik <span>so'zlar</span> lug'ati</h1>
-        <p>Har kuni ishlatiladigan so'zlarning imo-ishoradagi ko'rinishini o'rganing</p>
+        <span class="eyebrow">Luğat</span>
+        <h1>Kundalik <span>sözlar</span> luğati</h1>
+        <p>Har kuni işlatiladigan sözlarning imo-işoradagi körinişini örganing</p>
     </section>
 
     <!-- Practice/Quiz Banners -->
@@ -604,8 +16,8 @@
                 <i class="fa-solid fa-clone"></i>
             </div>
             <div class="fc-banner-text">
-                <h3>Mashq qilish</h3>
-                <p>So'zlarni o'z tezligingizda takrorlang</p>
+                <h3>Maşq qiliş</h3>
+                <p>Sözlarni öz tezligingizda takrorlang</p>
             </div>
             <i class="fa-solid fa-arrow-right fc-banner-arrow"></i>
         </a>
@@ -615,7 +27,7 @@
             </div>
             <div class="fc-banner-text">
                 <h3>Sinov</h3>
-                <p>Bilimingizni sinab natijangizni ko'ring</p>
+                <p>Bilimingizni sinab natijangizni köring</p>
             </div>
             <i class="fa-solid fa-arrow-right fc-banner-arrow"></i>
         </a>
@@ -625,7 +37,7 @@
     <div class="search-section">
         <div class="search-wrapper">
             <i class="fa-solid fa-search"></i>
-            <input type="text" id="searchInput" placeholder="So'z qidiring... (masalan: salom, oila)" autocomplete="off">
+            <input type="text" id="searchInput" placeholder="Söz qidiring... (masalan: salom, oila)" autocomplete="off">
             <button class="search-clear" id="searchClear" onclick="clearSearch()"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="search-count" id="searchCount"></div>
@@ -638,8 +50,8 @@
         <div class="words-grid" id="wordsGrid"></div>
         <div class="no-results" id="noResults">
             <div class="nr-icon">🔍</div>
-            <h3>Hech narsa topilmadi</h3>
-            <p>Boshqa so'z yoki kategoriya bilan urinib ko'ring</p>
+            <h3>Heç narsa topilmadi</h3>
+            <p>Boşqa söz yoki kategoriya bilan urinib köring</p>
         </div>
     </section>
         
@@ -651,10 +63,10 @@
                 <div class="modal-video-header">
                     <video id="modalVideo" src="" autoplay loop muted playsinline></video>
                     <div class="modal-video-controls">
-                        <button class="modal-btn-icon" onclick="toggleMute(event)" title="Ovozni o'chirish/yoqish">
+                        <button class="modal-btn-icon" onclick="toggleMute(event)" title="Ovozni öçiriş/yoqiş">
                             <i class="fa-solid fa-volume-xmark" id="muteIcon"></i>
                         </button>
-                        <button class="modal-btn-icon" onclick="closeModal()" title="Yopish">
+                        <button class="modal-btn-icon" onclick="closeModal()" title="Yopiş">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -665,8 +77,8 @@
                     <div class="modal-word-uz" id="mWordUz">Salom</div>
                     <div class="modal-word-en" id="mWordEn" style="display: none;">Hello</div>
                     
-                    <button class="btn-practice" onclick="togglePractice()"><i class="fa-solid fa-camera"></i> Mashq qilish</button>
-                    <button class="btn-spell" onclick="startSpelling()"><i class="fa-solid fa-hand-sparkles"></i> Harflab ko'rsatish</button>
+                    <button class="btn-practice" onclick="togglePractice()"><i class="fa-solid fa-camera"></i> Maşq qiliş</button>
+                    <button class="btn-spell" onclick="startSpelling()"><i class="fa-solid fa-hand-sparkles"></i> Harflab körsatiş</button>
 
                     <div class="modal-nav">
                         <button onclick="navWord(-1)" title="Oldingi"><i class="fa-solid fa-chevron-left"></i></button>
@@ -686,14 +98,14 @@
             </div>
             
             <div class="practice-panel" id="practicePanel">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                    <h3 style="font-family: var(--font-heading); font-size:1.2rem;">Sizning navbatingiz</h3>
-                    <button class="modal-btn-icon" onclick="togglePractice()" style="width:30px; height:30px; font-size:1rem; background:var(--bg-secondary); border:1px solid var(--border-color); color:var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+                <div class="practice-head">
+                    <h3>Sizning navbatingiz</h3>
+                    <button class="modal-btn-icon is-plain" onclick="togglePractice()" title="Yopiş"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:15px; text-align:left; white-space: normal;">Imo-ishorani xuddi ko'rsatilganidek takrorlashga urinib ko'ring.</p>
-                <div class="webcam-container" style="position:relative;">
+                <p>Imo-işorani xuddi körsatilganidek takrorlaşga urinib köring.</p>
+                <div class="webcam-container">
                     <video id="userWebcam" autoplay playsinline muted></video>
-                    <canvas id="handCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"></canvas>
+                    <canvas id="handCanvas"></canvas>
                     <div class="webcam-overlay" id="webcamStatus">Kamera ulanmoqda...</div>
                 </div>
             </div>
@@ -709,29 +121,29 @@
 
 <script>
 const categories = [
-    { id: "Tanishuv", name: "Tanishuv", emoji: "👋" },
-    { id: "Qarindosh", name: "Qarindosh", emoji: "👨‍👩‍👧‍👦" },
+    { id: "Tanishuv", name: "Tanişuv", emoji: "👋" },
+    { id: "Qarindosh", name: "Qarindoş", emoji: "👨‍👩‍👧‍👦" },
     { id: "Mevalar", name: "Mevalar", emoji: "🍎" },
     { id: "Sabzavotlar", name: "Sabzavotlar", emoji: "🥕" },
     { id: "Uyhayvonlari", name: "Uy hayvonlari", emoji: "🐶" },
     { id: "Yovvoyihayvonlar", name: "Yovvoyi hayvonlar", emoji: "🐾" },
     { id: "ranglar", name: "Ranglar", emoji: "🎨" },
     { id: "raqamlar", name: "Raqamlar", emoji: "🔢" },
-    { id: "hissiyotlar", name: "His-tuyg'ular", emoji: "😊" },
+    { id: "hissiyotlar", name: "His-tuyğular", emoji: "😊" },
     { id: "tabiat", name: "Tabiat", emoji: "🌿" },
     { id: "Davlatlar", name: "Davlatlar", emoji: "🌎" },
     
 ];
 
 const words = [
-    // Tanishuv
+    // Tanişuv
     { uz: "Salom", emoji: "👋", cat: "salomlashish",  },
     { uz: "Xayr", emoji: "👋", cat: "salomlashish",  },
     { uz: "Rahmat", emoji: "🙏", cat: "salomlashish",  },
     { uz: "Iltimos", emoji: "🤲", cat: "salomlashish",  },
-    { uz: "Kechirasiz", emoji: "😔", cat: "salomlashish",  },
+    { uz: "Keçirasiz", emoji: "😔", cat: "salomlashish",  },
     { uz: "Ha", emoji: "✅", cat: "salomlashish",  },
-    { uz: "Yo'q", emoji: "❌", cat: "salomlashish", },
+    { uz: "Yöq", emoji: "❌", cat: "salomlashish", },
 
     // Oila/qarindosh
     { uz: "Ona", emoji: "👩", cat: "qarindosh", },
@@ -749,92 +161,92 @@ const words = [
     { uz: "", emoji: "🍵", cat: "mevalar", },
     { uz: "Olma", emoji: "🍎", cat: "mevalar", },
     { uz: "Palov", emoji: "🍚", cat: "mevalar", },
-    { uz: "Go'sht", emoji: "🥩", cat: "mevalar", },
+    { uz: "Göşt", emoji: "🥩", cat: "mevalar", },
     { uz: "Meva", emoji: "🍇", cat: "mevalar", },
     { uz: "Sut", emoji: "🥛", cat: "mevalar", },
 
     // Sabzavotlar
     { uz: "Tarvuz", cat: "Sabzavotlar", },
     { uz: "Qovun", cat: "Sabzavotlar", },
-    { uz: "No'xat", cat: "Sabzavotlar", },
-    { uz: "Jo'xori", cat: "Sabzavotlar", },
+    { uz: "Nöxat", cat: "Sabzavotlar", },
+    { uz: "Jöxori", cat: "Sabzavotlar", },
     { uz: "Sarimsoq piyoz", cat: "Sabzavotlar", },
     { uz: "Lavlagi", cat: "Sabzavotlar", },
     { uz: "Rediska", cat: "Sabzavotlar", },
     { uz: "Turp", cat: "Sabzavotlar", },
-    { uz: "Sholg'om", cat: "Sabzavotlar", },
+    { uz: "Şolğom", cat: "Sabzavotlar", },
 
     // Hayvonlar
-    { uz: "Mushuk", emoji: "🐱", cat: "hayvonlar", },
+    { uz: "Muşuk", emoji: "🐱", cat: "hayvonlar", },
     { uz: "It", emoji: "🐕", cat: "hayvonlar", },
-    { uz: "Qush", emoji: "🐦", cat: "hayvonlar", },
+    { uz: "Quş", emoji: "🐦", cat: "hayvonlar", },
     { uz: "Baliq", emoji: "🐟", cat: "hayvonlar", },
     { uz: "Ot", emoji: "🐴", cat: "hayvonlar", },
     { uz: "Sigir", emoji: "🐄", cat: "hayvonlar", },
 
     // Ranglar
     { uz: "Qizil", emoji: "🔴", cat: "ranglar", },
-    { uz: "Ko'k", emoji: "🔵", cat: "ranglar",},
-    { uz: "Yashil", emoji: "🟢", cat: "ranglar", },
+    { uz: "Kök", emoji: "🔵", cat: "ranglar",},
+    { uz: "Yaşil", emoji: "🟢", cat: "ranglar", },
     { uz: "Oq", emoji: "⚪", cat: "ranglar", },
     { uz: "Qora", emoji: "⚫", cat: "ranglar", },
     { uz: "Sariq", emoji: "🟡", cat: "ranglar", },
-    { uz: "Pushti", emoji: "", cat: "ranglar", },
+    { uz: "Puşti", emoji: "", cat: "ranglar", },
     { uz: "Kulrang", emoji: "🌫️", cat: "ranglar", },
-    { uz: "Binafsha", emoji: "🟣", cat: "ranglar", },
+    { uz: "Binafşa", emoji: "🟣", cat: "ranglar", },
 
     // Raqamlar
     { uz: "Bir", emoji: "1️⃣", cat: "raqamlar", },
     { uz: "Ikki", emoji: "2️⃣", cat: "raqamlar", },
-    { uz: "Uch", emoji: "3️⃣", cat: "raqamlar", },
-    { uz: "To'rt", emoji: "4️⃣", cat: "raqamlar", },
-    { uz: "Besh", emoji: "5️⃣", cat: "raqamlar", },
+    { uz: "Uç", emoji: "3️⃣", cat: "raqamlar", },
+    { uz: "Tört", emoji: "4️⃣", cat: "raqamlar", },
+    { uz: "Beş", emoji: "5️⃣", cat: "raqamlar", },
     { uz: "Olti", emoji: "6️⃣", cat: "raqamlar", },
     { uz: "Yetti", emoji: "7️⃣", cat: "raqamlar", },
     { uz: "Sakkiz", emoji: "8️⃣", cat: "raqamlar", },
-    { uz: "To'qqiz", emoji: "9️⃣", cat: "raqamlar", },
-    { uz: "O'n", emoji: "🔟", cat: "raqamlar", },
+    { uz: "Töqqiz", emoji: "9️⃣", cat: "raqamlar", },
+    { uz: "Ön", emoji: "🔟", cat: "raqamlar", },
     { uz: "Yigirma", emoji: "2️⃣0️⃣", cat: "raqamlar", },
-    { uz: "O'ttiz", emoji: "3️⃣0️⃣", cat: "raqamlar", },
+    { uz: "Öttiz", emoji: "3️⃣0️⃣", cat: "raqamlar", },
     { uz: "Qirq", emoji: "4️⃣0️⃣", cat: "raqamlar", },
     { uz: "Ellik", emoji: "5️⃣0️⃣", cat: "raqamlar", },
-    { uz: "Oltmish", emoji: "6️⃣0️⃣", cat: "raqamlar", },
-    { uz: "Yetmish", emoji: "7️⃣0️⃣", cat: "raqamlar", },
+    { uz: "Oltmiş", emoji: "6️⃣0️⃣", cat: "raqamlar", },
+    { uz: "Yetmiş", emoji: "7️⃣0️⃣", cat: "raqamlar", },
     { uz: "Sakson", emoji: "8️⃣0️⃣", cat: "raqamlar", },
-    { uz: "To'qson", emoji: "9️⃣0️⃣", cat: "raqamlar", },
+    { uz: "Töqson", emoji: "9️⃣0️⃣", cat: "raqamlar", },
     { uz: "Yuz", emoji: "1️⃣0️⃣0️⃣", cat: "raqamlar", },
 
-    // His-tuyg'ular
+    // His-tuyğular
     { uz: "Xursand", emoji: "😊", cat: "hissiyotlar", },
-    { uz: "G'amgin", emoji: "😢", cat: "hissiyotlar", },
-    { uz: "Qo'rqinchli", emoji: "😨", cat: "hissiyotlar", },
+    { uz: "Ğamgin", emoji: "😢", cat: "hissiyotlar", },
+    { uz: "Qörqinçli", emoji: "😨", cat: "hissiyotlar", },
     { uz: "Hayron", emoji: "😲", cat: "hissiyotlar", },
     { uz: "Sevgi", emoji: "❤️", cat: "hissiyotlar", },
-    { uz: "Charchagan", emoji: "😩", cat: "hissiyotlar",},
+    { uz: "Çarçagan", emoji: "😩", cat: "hissiyotlar",},
 
     // Kundalik hayot
     { uz: "Uy", emoji: "🏠", cat: "kundalik",},
     { uz: "Maktab", emoji: "🏫", cat: "kundalik", },
-    { uz: "Ish", emoji: "💼", cat: "kundalik", },
+    { uz: "Iş", emoji: "💼", cat: "kundalik", },
     { uz: "Ovqat", emoji: "🍽️", cat: "kundalik", },
     { uz: "Kitob", emoji: "📖", cat: "kundalik", },
     { uz: "Telefon", emoji: "📱", cat: "kundalik", },
-    { uz: "Mashina", emoji: "🚗", cat: "kundalik", },
-    { uz: "Do'kon", emoji: "🏪", cat: "kundalik", },
+    { uz: "Maşina", emoji: "🚗", cat: "kundalik", },
+    { uz: "Dökon", emoji: "🏪", cat: "kundalik", },
 
     // Tabiat
-    { uz: "Quyosh", emoji: "☀️", cat: "tabiat", },
+    { uz: "Quyoş", emoji: "☀️", cat: "tabiat", },
     { uz: "Oy", emoji: "🌙", cat: "tabiat", },
-    { uz: "Yomg'ir", emoji: "🌧️",   cat: "tabiat", },
+    { uz: "Yomğir", emoji: "🌧️",   cat: "tabiat", },
     { uz: "Gul", emoji: "🌸", cat: "tabiat", },
     { uz: "Daraxt", emoji: "🌳", cat: "tabiat", },
-    { uz: "Tog'", emoji: "⛰️", cat: "tabiat", },
+    { uz: "Toğ", emoji: "⛰️", cat: "tabiat", },
 
-    // Tanishish
+    // Tanişiş
     { uz: "Ismim", emoji: "🏷️", cat: "tanishish", },
-    { uz: "Yosh", emoji: "🎂", cat: "tanishish", },
+    { uz: "Yoş", emoji: "🎂", cat: "tanishish", },
     { uz: "Qaerdan", emoji: "📍", cat: "tanishish", },
-    { uz: "Tanishganimdan xursandman", emoji: "🤝", cat: "tanishish", },
+    { uz: "Tanişganimdan xursandman", emoji: "🤝", cat: "tanishish", },
 ];
 
 let currentCat = 'all';
@@ -849,11 +261,9 @@ function getFiltered() {
         result = result.filter(w => w.cat === currentCat);
     }
     if (currentSearch) {
-        const q = currentSearch.toLowerCase();
-        result = result.filter(w =>
-            w.uz.toLowerCase().includes(q) ||
-            w.en.toLowerCase().includes(q)
-        );
+        const key = text => Uz.toOld(Uz.toNew(text)).toLowerCase(); // both spellings are accepted
+        const q = key(currentSearch);
+        result = result.filter(w => key(w.uz).includes(q));
     }
     return result;
 }
@@ -899,7 +309,7 @@ function renderGrid() {
             backCard.onclick = () => filterCat('all');
             backCard.innerHTML = `
                 <span class="word-emoji" style="font-size: 2.5rem; margin-top: 10px;"><i class="fa-solid fa-arrow-left" style="color: var(--primary);"></i></span>
-                <div class="word-uz" style="font-size: 1.15rem; color: var(--primary); margin-top: 15px;">Mavzularga qaytish</div>
+                <div class="word-uz" style="font-size: 1.15rem; color: var(--primary); margin-top: 15px;">Mavzularga qaytiş</div>
             `;
             grid.appendChild(backCard);
         }
@@ -909,8 +319,7 @@ function renderGrid() {
             card.className = 'word-card';
             card.onclick = () => openModal(i);
 
-            const wordKey = w.uz.toLowerCase().replace(/ /g, '_');
-            const imgSrc = '/static/img/img_words/' + wordKey + '.png';
+            const imgSrc = Uz.wordImage(w.uz);
 
             card.innerHTML = `
                 <div class="word-card-img" id="wcImg_${i}">
@@ -926,7 +335,7 @@ function renderGrid() {
     if (currentSearch) {
         countEl.textContent = `${filteredWords.length} ta natija topildi`;
     } else {
-        countEl.textContent = `Jami: ${filteredWords.length} ta so'z`;
+        countEl.textContent = `Jami: ${filteredWords.length} ta söz`;
     }
 }
 
@@ -956,17 +365,17 @@ function clearSearch() {
 
 // Map for syllables
 const syllableMap = {
-    "salom": "sa-lom", "xayr": "xayr", "rahmat": "rah-mat", "iltimos": "il-ti-mos", "kechirasiz": "ke-chi-ra-siz", "ha": "ha", "yo'q": "yo'q", 
+    "salom": "sa-lom", "xayr": "xayr", "rahmat": "rah-mat", "iltimos": "il-ti-mos", "keçirasiz": "ke-çi-ra-siz", "ha": "ha", "yöq": "yöq", 
     "ona": "o-na", "ota": "o-ta", "aka": "a-ka", "opa": "o-pa", "bola": "bo-la", "bobo": "bo-bo", "buvi": "bu-vi", "oila": "o-i-la", 
-    "non": "non", "suv": "suv", "choy": "choy", "olma": "ol-ma", "palov": "pa-lov", "go'sht": "go'sht", "meva": "me-va", "sut": "sut", 
-    "mushuk": "mu-shuk", "it": "it", "qush": "qush", "baliq": "ba-liq", "ot": "ot", "sigir": "si-gir", 
-    "qizil": "qi-zil", "ko'k": "ko'k", "yashil": "ya-shil", "oq": "oq", "qora": "qo-ra", "sariq": "sa-riq", "pushti": "push-ti", "kulrang": "kul-rang", "binafsha": "bi-naf-sha",
-    "bir": "bir", "ikki": "ik-ki", "uch": "uch", "to'rt": "to'rt", "besh": "besh", "olti": "ol-ti", "yetti": "yet-ti", "sakkiz": "sak-kiz", "to'qqiz": "to'q-qiz", "o'n": "o'n", "yigirma": "yi-gir-ma", "o'ttiz": "o't-tiz", "qirq": "qirq", "ellik": "el-lik", "oltmish": "olt-mish", "yetmish": "yet-mish", "sakson": "sak-son", "to'qson": "to'q-son", "yuz": "yuz", 
-    "xursand": "xur-sand", "g'amgin": "g'am-gin", "qo'rqinchli": "qo'r-qinch-li", "hayron": "hay-ron", "sevgi": "sev-gi", "charchagan": "char-cha-gan", 
-    "uy": "uy", "maktab": "mak-tab", "ish": "ish", "ovqat": "ov-qat", "kitob": "ki-tob", "telefon": "te-le-fon", "mashina": "ma-shi-na", "do'kon": "do'-kon", 
-    "quyosh": "qu-yosh", "oy": "oy", "yomg'ir": "yom-g'ir", "gul": "gul", "daraxt": "da-raxt", "tog'": "tog'", 
-    "ismim": "is-mim", "yosh": "yosh", "qaerdan": "qa-er-dan", "tanishganimdan xursandman": "ta-nish-ga-nim-dan xur-sand-man",
-    "tarvuz": "tar-vuz", "qovun": "qo-vun", "no'xat": "no'-xat", "jo'xori": "jo'-xo-ri", "sarimsoq piyoz": "sa-rim-soq pi-yoz", "lavlagi": "lav-la-gi", "rediska": "re-dis-ka", "turp": "turp", "sholg'om": "shol-g'om"
+    "non": "non", "suv": "suv", "çoy": "çoy", "olma": "ol-ma", "palov": "pa-lov", "göşt": "göşt", "meva": "me-va", "sut": "sut", 
+    "muşuk": "mu-şuk", "it": "it", "quş": "quş", "baliq": "ba-liq", "ot": "ot", "sigir": "si-gir", 
+    "qizil": "qi-zil", "kök": "kök", "yaşil": "ya-şil", "oq": "oq", "qora": "qo-ra", "sariq": "sa-riq", "puşti": "puş-ti", "kulrang": "kul-rang", "binafşa": "bi-naf-şa",
+    "bir": "bir", "ikki": "ik-ki", "uç": "uç", "tört": "tört", "beş": "beş", "olti": "ol-ti", "yetti": "yet-ti", "sakkiz": "sak-kiz", "töqqiz": "töq-qiz", "ön": "ön", "yigirma": "yi-gir-ma", "öttiz": "öt-tiz", "qirq": "qirq", "ellik": "el-lik", "oltmiş": "olt-miş", "yetmiş": "yet-miş", "sakson": "sak-son", "töqson": "töq-son", "yuz": "yuz", 
+    "xursand": "xur-sand", "ğamgin": "ğam-gin", "qörqinçli": "qör-qinç-li", "hayron": "hay-ron", "sevgi": "sev-gi", "çarçagan": "çar-ça-gan", 
+    "uy": "uy", "maktab": "mak-tab", "iş": "iş", "ovqat": "ov-qat", "kitob": "ki-tob", "telefon": "te-le-fon", "maşina": "ma-şi-na", "dökon": "dö-kon", 
+    "quyoş": "qu-yoş", "oy": "oy", "yomğir": "yom-ğir", "gul": "gul", "daraxt": "da-raxt", "toğ": "toğ", 
+    "ismim": "is-mim", "yoş": "yoş", "qaerdan": "qa-er-dan", "tanişganimdan xursandman": "ta-niş-ga-nim-dan xur-sand-man",
+    "tarvuz": "tar-vuz", "qovun": "qo-vun", "nöxat": "nö-xat", "jöxori": "jö-xo-ri", "sarimsoq piyoz": "sa-rim-soq pi-yoz", "lavlagi": "lav-la-gi", "rediska": "re-dis-ka", "turp": "turp", "şolğom": "şol-ğom"
 };
 
 function getSyllables(word) {
@@ -984,7 +393,7 @@ function openModal(filteredIdx) {
     
     // Setup Video
     const videoEl = document.getElementById('modalVideo');
-    videoEl.src = '/static/img/pron_words/' + w.uz + '.mp4';
+    videoEl.src = Uz.wordVideo(w.uz);
     videoEl.play().catch(e => console.log('Autoplay prevented or waiting for interaction'));
 
     document.getElementById('wordModal').classList.add('active');
@@ -1083,7 +492,7 @@ async function startWebcam() {
         handDetectionRunning = true;
         detectHands(video, canvas, ctx);
     } catch (err) {
-        status.textContent = 'Kameraga ulanib bo\'lmadi 😔';
+        status.textContent = 'Kameraga ulanib bölmadi 😔';
         console.error(err);
     }
 }
@@ -1136,7 +545,7 @@ function detectHands(video, canvas, ctx) {
             ctx.shadowBlur = 0;
             ctx.fillStyle = '#00ff96';
             ctx.font = 'bold 14px Inter, sans-serif';
-            ctx.fillText('Qo\'l aniqlandi ✓', x1 + 6, y1 - 8);
+            ctx.fillText('Qöl aniqlandi ✓', x1 + 6, y1 - 8);
         }
     }
 
@@ -1180,29 +589,6 @@ function wordImgFallback(img, emoji) {
 let spellTimer = null;
 let spellAnimId = null;
 
-function getLetterParts(word) {
-    const parts = [];
-    const digraphs = ['sh', 'ch', 'ng'];
-    const special = ["o'", "g'"];
-    let i = 0;
-    const lower = word.toLowerCase();
-    while (i < lower.length) {
-        if (i < lower.length - 1) {
-            const two = lower.substring(i, i + 2);
-            if (digraphs.includes(two) || special.includes(two)) {
-                parts.push(two);
-                i += 2;
-                continue;
-            }
-        }
-        if (lower[i] !== ' ') {
-            parts.push(lower[i]);
-        }
-        i++;
-    }
-    return parts;
-}
-
 function startSpelling() {
     const w = filteredWords[currentModalIdx];
     if (!w) return;
@@ -1212,7 +598,7 @@ function startSpelling() {
     const display = document.getElementById('spellImg');
     const letterEl = document.getElementById('spellLetter');
 
-    const letters = getLetterParts(w.uz);
+    const letters = Uz.letters(w.uz);
     
     // Build track
     track.innerHTML = '';
@@ -1246,7 +632,7 @@ function startSpelling() {
 
         const letter = letters[idx];
         letterEl.textContent = letter.toUpperCase();
-        display.src = '/static/img/alphabet/' + letter + '.png';
+        display.src = Uz.signImage(letter);
 
         // Update track
         for (let j = 0; j < letters.length; j++) {

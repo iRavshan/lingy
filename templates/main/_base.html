@@ -13,8 +13,8 @@
         })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Remu — o'zbek imo-ishora tili tarjimoni{% endblock %}</title>
-    <meta name="description" content="O'zbek imo-ishora tili tarjimoni — matn va nutqni imo-ishora tili videosiga aylantiramiz.">
+    <title>{% block title %}Remu — özbek imo-işora tili tarjimoni{% endblock %}</title>
+    <meta name="description" content="Özbek imo-işora tili tarjimoni — matn va nutqni imo-işora tili videosiga aylantiramiz.">
     
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#0a1120">
@@ -57,15 +57,15 @@
             <ul class="nav-links">
                 <li><a href="{% url 'home' %}">Asosiy</a></li>
                 <li><a href="{% url 'home' %}#app">Tarjimon</a></li>
-                <li><a href="{% url 'home' %}#learn">O'rganish</a></li>
+                <li><a href="{% url 'home' %}#learn">Örganiş</a></li>
                 <li><a href="{% url 'about' %}">Biz haqimizda</a></li>
             </ul>
             
             <div class="nav-actions">
-                <button class="theme-toggle" id="theme-toggle" aria-label="Mavzuni o'zgartirish">
+                <button class="theme-toggle" id="theme-toggle" aria-label="Mavzuni özgartiriş">
                     <i class="fa-solid fa-sun"></i>
                 </button>
-                <a href="{% url 'home' %}#download" class="btn-primary btn-nav">Yuklab olish</a>
+                <a href="{% url 'home' %}#download" class="btn-primary btn-nav">Yuklab oliş</a>
             </div>
             
             <!-- Mobile Menu Toggle -->
@@ -80,12 +80,12 @@
         <ul>
             <li><a href="{% url 'home' %}">Asosiy</a></li>
             <li><a href="{% url 'home' %}#app">Tarjimon</a></li>
-            <li><a href="{% url 'home' %}#learn">O'rganish</a></li>
+            <li><a href="{% url 'home' %}#learn">Örganiş</a></li>
             <li><a href="{% url 'about' %}">Biz haqimizda</a></li>
-            <li><a href="{% url 'home' %}#download">Yuklab olish</a></li>
+            <li><a href="{% url 'home' %}#download">Yuklab oliş</a></li>
             <li>
                 <button class="theme-toggle-mobile" id="theme-toggle-mobile">
-                    <span>Mavzuni o'zgartirish</span>
+                    <span>Mavzuni özgartiriş</span>
                     <i class="fa-solid fa-sun"></i>
                 </button>
             </li>
@@ -109,7 +109,7 @@
                 </a>
 
                 <nav class="site-footer-links" aria-label="Footer">
-                    <a href="{% url 'terms' %}">Foydalanish shartlari</a>
+                    <a href="{% url 'terms' %}">Foydalaniş şartlari</a>
                     <a href="{% url 'privacy' %}">Maxfiylik siyosati</a>
                     <a href="{% url 'contact' %}">Aloqa</a>
                 </nav>
@@ -121,11 +121,12 @@
             </div>
 
             <div class="site-footer-bottom">
-                &copy; {% now "Y" %} Remu. Barcha huquqlar himoyalangan.
+                &copy; {% now "Y" %} Remu. Barça huquqlar himoyalangan.
             </div>
         </div>
     </footer>
 
+    <script src="{% static 'js/uz.js' %}"></script>
     <script src="{% static 'js/script.js' %}"></script>
     <!-- Service Worker Registration -->
     <script>

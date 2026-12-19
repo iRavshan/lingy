@@ -72,7 +72,7 @@
     {% if TELEGRAM_BOT_ID %}
         <button type="button" class="btn-telegram" id="telegramBtn">
             <i class="fa-brands fa-telegram"></i>
-            <span>Telegram orqali {% if mode == 'signup' %}ro'yxatdan o'tish{% else %}kirish{% endif %}</span>
+            <span>Telegram orqali {% if mode == 'signup' %}röyxatdan ötiş{% else %}kiriş{% endif %}</span>
         </button>
     {% endif %}
 </div>
@@ -103,9 +103,9 @@
                 window.location.href = data.redirect;
                 return true;
             }
-            showError(data.detail || "Kirishda xatolik yuz berdi. Qaytadan urinib ko'ring.");
+            showError(data.detail || "Kirişda xatolik yuz berdi. Qaytadan urinib köring.");
         } catch (e) {
-            showError("Internet aloqasini tekshirib, qaytadan urinib ko'ring.");
+            showError("Internet aloqasini tekşirib, qaytadan urinib köring.");
         }
         return false;
     }
@@ -144,12 +144,12 @@
     const tgBtn = document.getElementById('telegramBtn');
     tgBtn.addEventListener('click', () => {
         if (!window.Telegram || !Telegram.Login) {
-            showError("Telegram yuklanmadi. Sahifani yangilab ko'ring.");
+            showError("Telegram yuklanmadi. Sahifani yangilab köring.");
             return;
         }
         Telegram.Login.auth({ bot_id: '{{ TELEGRAM_BOT_ID|escapejs }}', request_access: 'write', lang: 'uz' }, async (data) => {
             if (!data) {
-                showError("Telegram orqali kirish bekor qilindi.");
+                showError("Telegram orqali kiriş bekor qilindi.");
                 return;
             }
             tgBtn.disabled = true;

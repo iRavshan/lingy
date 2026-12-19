@@ -109,7 +109,7 @@ class RegisterSerializer(serializers.Serializer):
     def validate_email(self, value):
         value = value.strip().lower()
         if User.objects.filter(email__iexact=value).exists() or User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError("Ushbu elektron pochta ro'yxatdan o'tgan.")
+            raise serializers.ValidationError("Uşbu elektron poçta röyxatdan ötgan.")
         return value
 
     def validate(self, attrs):
@@ -140,7 +140,7 @@ class LoginSerializer(serializers.Serializer):
             password=attrs['password'],
         )
         if user is None or not user.is_active:
-            raise serializers.ValidationError("Elektron pochta yoki parol noto'g'ri kiritildi.")
+            raise serializers.ValidationError("Elektron poçta yoki parol notöğri kiritildi.")
         attrs['user'] = user
         return attrs
 
@@ -161,7 +161,7 @@ class TelegramLoginSerializer(serializers.Serializer):
 
 
 class SocialAuthResponseSerializer(AuthResponseSerializer):
-    created = serializers.BooleanField(help_text="true — yangi akkaunt ochildi (onboarding ko'rsating)")
+    created = serializers.BooleanField(help_text="true — yangi akkaunt oçildi (onboarding körsating)")
 
 
 class RefreshInputSerializer(serializers.Serializer):
@@ -171,14 +171,14 @@ class RefreshInputSerializer(serializers.Serializer):
 class PasswordChangeSerializer(serializers.Serializer):
     old_password = serializers.CharField(
         write_only=True, required=False, allow_blank=True,
-        help_text="Google/Telegram orqali ochilgan, paroli yo'q akkauntlar uchun shart emas",
+        help_text="Google/Telegram orqali oçilgan, paroli yöq akkauntlar uçun şart emas",
     )
     new_password = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
         user = self.context['request'].user
         if user.has_usable_password() and not user.check_password(attrs.get('old_password') or ''):
-            raise serializers.ValidationError({'old_password': ["Joriy parol noto'g'ri."]})
+            raise serializers.ValidationError({'old_password': ["Joriy parol notöğri."]})
         return attrs
 
     def validate_new_password(self, value):
@@ -187,17 +187,17 @@ class PasswordChangeSerializer(serializers.Serializer):
 
 class AccountDeleteSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True, required=False, allow_blank=True,
-                                     help_text="Paroli bor akkauntlar uchun")
+                                     help_text="Paroli bor akkauntlar uçun")
     confirm = serializers.BooleanField(required=False, default=False,
-                                       help_text="Paroli yo'q (Google/Telegram) akkauntlar uchun: true")
+                                       help_text="Paroli yöq (Google/Telegram) akkauntlar uçun: true")
 
     def validate(self, attrs):
         user = self.context['request'].user
         if user.has_usable_password():
             if not user.check_password(attrs.get('password') or ''):
-                raise serializers.ValidationError({'password': ["Parol noto'g'ri."]})
+                raise serializers.ValidationError({'password': ["Parol notöğri."]})
         elif not attrs.get('confirm'):
-            raise serializers.ValidationError({'confirm': ["O'chirishni tasdiqlang (confirm: true)."]})
+            raise serializers.ValidationError({'confirm': ["Öçirişni tasdiqlang (confirm: true)."]})
         return attrs
 
 
@@ -345,7 +345,7 @@ class LessonCompleteSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         if attrs['correct'] > attrs['total']:
-            raise serializers.ValidationError("To'g'ri javoblar soni umumiy savollardan oshmasligi kerak.")
+            raise serializers.ValidationError("Töğri javoblar soni umumiy savollardan oşmasligi kerak.")
         return attrs
 
 

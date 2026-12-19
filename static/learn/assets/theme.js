@@ -18,12 +18,14 @@
             btn.innerHTML = theme === 'dark'
                 ? '<i class="fa-solid fa-sun"></i>'
                 : '<i class="fa-solid fa-moon"></i>';
-            btn.title = theme === 'dark' ? 'Yorug\' rejim' : 'Qorong\'i rejim';
+            btn.title = theme === 'dark' ? 'Yoruğ rejim' : 'Qoronği rejim';
         });
     }
 
     // Apply on load (before paint)
     applyTheme(getPreferred());
+    // This runs in <head>; set the toggle icons once the buttons exist
+    document.addEventListener('DOMContentLoaded', () => applyTheme(getPreferred()));
 
     // Expose toggle function globally
     window.toggleLearnTheme = function() {

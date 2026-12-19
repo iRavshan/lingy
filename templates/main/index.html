@@ -1,8 +1,8 @@
 {% extends 'main/_base.html' %}
-{% block title %}Remu — onlayn o'zbek imo-ishora tili tarjimoni{% endblock %}
+{% block title %}Remu — onlayn özbek imo-işora tili tarjimoni{% endblock %}
 {% load static %}
 {% block body_class %}home{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/home.css' %}"><link rel="stylesheet" href="{% static 'css/translator.css' %}">{% endblock %}
 {% block content %}
     <!-- ============ Hero ============ -->
     <header id="home" class="hero home-hero">
@@ -16,24 +16,24 @@
             <div class="hero-text-area">
                 <h1 class="reveal" style="--d: 1">
                     Muloqotni <br>
-                    <span class="text-gradient">chegarasiz</span> qilamiz
+                    <span class="text-gradient">çegarasiz</span> qilamiz
                 </h1>
                 <p class="hero-lead reveal" style="--d: 2">
-                    O'zbek tilidagi matn va nutqni imo-ishora tiliga o'giring, alifbo va so'zlarni
-                    qisqa mashqlar orqali o'rganing.
+                    Özbek tilidagi matn va nutqni imo-işora tiliga ögiring, alifbo va sözlarni
+                    qisqa maşqlar orqali örganing.
                 </p>
                 <div class="hero-buttons reveal" style="--d: 3">
                     <a href="#app" class="btn-primary btn-large">
-                        Tarjimondan foydalanish <i class="fa-solid fa-arrow-right"></i>
+                        Tarjimondan foydalaniş <i class="fa-solid fa-arrow-right"></i>
                     </a>
                     <a href="{% url 'path' %}" class="btn-secondary btn-large">
-                        <i class="fa-solid fa-graduation-cap"></i> O'rganishni boshlash
+                        <i class="fa-solid fa-graduation-cap"></i> Örganişni boşlaş
                     </a>
                 </div>
                 <ul class="hero-stats reveal" style="--d: 4">
                     <li><strong>{{ stats.letters }}</strong><span>daktil harf</span></li>
                     <li><strong>{{ stats.lessons }}</strong><span>interaktiv dars</span></li>
-                    <li><strong>{{ stats.words }}</strong><span>lug'atdagi so'z</span></li>
+                    <li><strong>{{ stats.words }}</strong><span>luğatdagi söz</span></li>
                 </ul>
             </div>
 
@@ -59,7 +59,7 @@
 
                         <!-- Analysis: word -> fingerspelling letters -->
                         <div class="demo-glosses" id="demo-glosses">
-                            <span class="demo-gloss-hint">Tarjima ketma-ketligi shu yerda chiqadi</span>
+                            <span class="demo-gloss-hint">Tarjima ketma-ketligi şu yerda çiqadi</span>
                         </div>
 
                         <!-- Output: sign player -->
@@ -67,7 +67,7 @@
                             <div class="demo-stage" id="demo-stage">
                                 <div class="demo-idle" id="demo-idle">
                                     <i class="fa-solid fa-hands"></i>
-                                    <span>Imo-ishora tayyorlanmoqda</span>
+                                    <span>Imo-işora tayyorlanmoqda</span>
                                 </div>
                                 <img class="demo-hand" id="demo-hand-a" alt="">
                                 <img class="demo-hand" id="demo-hand-b" alt="">
@@ -83,9 +83,9 @@
     <section id="how" class="home-section home-how">
         <div class="container">
             <div class="home-heading reveal">
-                <span class="home-eyebrow">Qanday ishlaydi</span>
-                <h2>Uch qadamda tarjima</h2>
-                <p>Gapiring yoki yozing — Remu qolganini o'zi bajaradi.</p>
+                <span class="home-eyebrow">Qanday işlaydi</span>
+                <h2>Uç qadamda tarjima</h2>
+                <p>Gapiring yoki yozing — Remu qolganini özi bajaradi.</p>
             </div>
 
             <ol class="how-steps">
@@ -99,13 +99,13 @@
                     <span class="how-num">02</span>
                     <div class="how-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                     <h3>Matn tahlil qilinadi</h3>
-                    <p>So'zlar lug'atdan qidiriladi, topilmaganlari harflarga bo'linadi.</p>
+                    <p>Sözlar luğatdan qidiriladi, topilmaganlari harflarga bölinadi.</p>
                 </li>
                 <li class="how-step reveal" style="--d: 2">
                     <span class="how-num">03</span>
                     <div class="how-icon"><i class="fa-solid fa-hands-asl-interpreting"></i></div>
-                    <h3>Imo-ishorani ko'ring</h3>
-                    <p>Natija video va qo'l ishoralari ketma-ketligi sifatida ko'rsatiladi.</p>
+                    <h3>Imo-işorani köring</h3>
+                    <p>Natija video va qöl işoralari ketma-ketligi sifatida körsatiladi.</p>
                 </li>
             </ol>
         </div>
@@ -117,75 +117,21 @@
             <div class="home-heading reveal">
                 <span class="home-eyebrow">Tarjimon</span>
                 <h2>Surdo tarjimon</h2>
-                <p>Matnni imo-ishoraga yoki imo-ishorani matnga aylantiring.</p>
+                <p>Matnni imo-işoraga yoki imo-işorani matnga aylantiring.</p>
 
                 <div class="app-mode-switcher" role="tablist">
                     <button class="mode-btn active" data-mode="text-to-sl" onclick="switchAppMode('text-to-sl')">
                         <i class="fa-solid fa-font"></i> Matndan tarjima
                     </button>
                     <button class="mode-btn" data-mode="sl-to-text" onclick="switchAppMode('sl-to-text')">
-                        <i class="fa-solid fa-hands-bubbles"></i> Imo-ishoradan matnga
+                        <i class="fa-solid fa-hands-bubbles"></i> Imo-işoradan matnga
                     </button>
                 </div>
             </div>
 
             <div class="home-app-panel reveal" style="--d: 1">
             <!-- MODE 1: Text to Sign Language -->
-            <div id="mode-text-to-sl" class="tx mode-section active">
-                <!-- Compose -->
-                <section class="tx-compose" aria-label="Matn kiritish">
-                    <header class="tx-bar">
-                        <span class="tx-lang"><i class="fa-solid fa-keyboard"></i> O'zbekcha matn</span>
-                        <button id="clear-btn" class="tx-icon-btn" type="button" title="Tozalash" aria-label="Tozalash">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </header>
-
-                    <textarea id="matn-kiritish" class="tx-input" maxlength="500" aria-label="Tarjima qilinadigan matn"
-                              placeholder="Nimani imo-ishorada ko'rsatamiz?"></textarea>
-
-                    <div class="tx-examples" aria-label="Misollar">
-                        <span>Sinab ko'ring:</span>
-                        <button type="button" data-tx-example="Salom">Salom</button>
-                        <button type="button" data-tx-example="Rahmat">Rahmat</button>
-                        <button type="button" data-tx-example="Yaxshimisiz">Yaxshimisiz</button>
-                        <button type="button" data-tx-example="Do'stim">Do'stim</button>
-                    </div>
-
-                    <footer class="tx-tools">
-                        <button id="nutq-kiritish" class="tx-tool btn-mic" type="button" title="Mikrofon orqali gapirish">
-                            <i class="fa-solid fa-microphone"></i> <span>Gapirish</span>
-                        </button>
-                        <button id="tarjima-qilish" class="btn-primary tx-submit" type="button" title="Ctrl + Enter">
-                            Tarjima qilish <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </footer>
-                </section>
-
-                <!-- Stage -->
-                <section class="tx-stage" aria-label="Imo-ishora">
-                    <div class="tx-screen">
-                        <div class="tx-empty" id="video-placeholder">
-                            <div class="tx-empty-hands" aria-hidden="true">
-                                <img src="{% static 'img/hero/a.webp' %}" alt="">
-                                <img src="{% static 'img/hero/l.webp' %}" alt="">
-                                <img src="{% static 'img/hero/o.webp' %}" alt="">
-                            </div>
-                            <p>Matn yozing, ishoralar shu yerda jonlanadi</p>
-                        </div>
-                        <video id="sl-video" style="display: none;" playsinline></video>
-                        <div id="sl-image-sequence" class="tx-sequence" style="display: none;">
-                            <img id="current-sl-image" alt="">
-                        </div>
-                        <div class="tx-loading" id="loading-overlay" style="display: none;">
-                            <div class="tx-dots"><span></span><span></span><span></span></div>
-                            <p>Tarjima qilinmoqda...</p>
-                        </div>
-                    </div>
-
-                </section>
-            </div>
-
+            {% include 'partials/translator_studio.html' %}
 
             <!-- MODE 3: Sign Language To Text -->
             <div id="mode-sl-to-text" class="app-grid mode-section" style="display: none;">
@@ -194,7 +140,7 @@
                     <div class="card-header">
                         <div class="card-title">
                             <i class="fa-solid fa-camera text-primary"></i> 
-                            <h3>Kamera yoki video orqali kiritish</h3>
+                            <h3>Kamera yoki video orqali kiritiş</h3>
                         </div>
                     </div>
                     
@@ -203,17 +149,17 @@
                         <div id="camera-placeholder">
                             <i class="fa-solid fa-video text-muted" style="font-size: 3rem; margin-bottom: 15px;"></i>
                             <h4>Kamerangizni yoqing yoki tayyor fayl yuklang</h4>
-                            <p class="text-muted text-sm mt-2">Imo-ishorani kompyuter ko'rish (CV) yordamida o'qiydi va uni matnga, so'ngra ovozga o'girib beradi.</p>
+                            <p class="text-muted text-sm mt-2">Imo-işorani kompyuter köriş (CV) yordamida öqiydi va uni matnga, söngra ovozga ögirib beradi.</p>
                         </div>
                     </div>
                     
                     <div class="card-footer" style="justify-content: center; gap: 15px;">
                         <button id="btn-toggle-camera" class="btn-primary" onclick="toggleCameraScan()">
-                            Kamerani yoqish <i class="fa-solid fa-video"></i>
+                            Kamerani yoqiş <i class="fa-solid fa-video"></i>
                         </button>
                         <input type="file" id="sl-video-upload" accept="video/*" style="display:none;" onchange="simulateVideoSignScan(this)">
                         <button class="btn-outline" onclick="document.getElementById('sl-video-upload').click()">
-                            Yuklash <i class="fa-solid fa-file-video"></i>
+                            Yuklaş <i class="fa-solid fa-file-video"></i>
                         </button>
                     </div>
                 </div>
@@ -233,12 +179,12 @@
                     <div class="video-container" style="background:var(--bg-main); padding: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 12px; height: 100%; min-height: 250px;">
                         <div id="sl-result-placeholder" style="text-align:center; color: var(--text-muted); width: 100%;">
                             <i class="fa-solid fa-comment-dots" style="font-size: 2.5rem; margin-bottom: 15px; opacity:0.5;"></i>
-                            <p>O'qilgan imo-ishoralar mana shu yerda matn shaklida hosil bo'ladi.</p>
+                            <p>Öqilgan imo-işoralar mana şu yerda matn şaklida hosil böladi.</p>
                         </div>
                         
                         <div id="sl-result-loader" style="display:none; flex-direction:column; align-items:center; width: 100%;">
                             <div class="spinner" style="margin-bottom:10px;"></div>
-                            <span class="text-muted" style="font-size: 0.9rem;">Imo-ishoralar tanilmoqda...</span>
+                            <span class="text-muted" style="font-size: 0.9rem;">Imo-işoralar tanilmoqda...</span>
                         </div>
                         
                         <div id="sl-result-content" style="display:none; font-size: 1.5rem; font-weight: 500; font-family: var(--font-heading); color: var(--text-main); text-align: center; width: 100%;">
@@ -248,9 +194,9 @@
                     
                     <div class="video-controls" style="justify-content: center;">
                         <button class="btn-outline" id="btn-read-aloud" onclick="window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Ovoz tayyorlanmoqda (Demo)...', type: 'info'}}))" disabled>
-                            Ovoz chiqarib o'qish <i class="fa-solid fa-volume-high"></i>
+                            Ovoz çiqarib öqiş <i class="fa-solid fa-volume-high"></i>
                         </button>
-                        <button class="btn-icon" id="btn-copy-text" title="Nusxa olish" onclick="window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Matn nusxalandi.', type: 'success'}}))" disabled>
+                        <button class="btn-icon" id="btn-copy-text" title="Nusxa oliş" onclick="window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Matn nusxalandi.', type: 'success'}}))" disabled>
                             <i class="fa-solid fa-copy"></i>
                         </button>
                     </div>
@@ -268,17 +214,17 @@
         <div class="container">
             <div class="home-heading reveal">
                 <span class="home-eyebrow">Remu akademiyasi</span>
-                <h2>Imo-ishora tilini <span class="text-gradient">tizimli</span> o'rganing</h2>
-                <p>Har kuni bir necha daqiqa — va siz alifbodan to'liq so'zlargacha yetib borasiz.</p>
+                <h2>Imo-işora tilini <span class="text-gradient">tizimli</span> örganing</h2>
+                <p>Har kuni bir neça daqiqa — va siz alifbodan töliq sözlargaça yetib borasiz.</p>
             </div>
 
             <div class="bento">
                 <a href="{% url 'path' %}" class="bento-card bento-path reveal" style="--d: 0">
                     <div class="bento-text">
-                        <span class="bento-tag"><i class="fa-solid fa-route"></i> O'rganish yo'li</span>
-                        <h3>Bosqichma-bosqich darslar</h3>
-                        <p>Har bir dars 2–3 daqiqa. Savollar rasm va videolar bilan, sinovlarda esa uchta "yurak".</p>
-                        <span class="bento-link">Darsni boshlash <i class="fa-solid fa-arrow-right"></i></span>
+                        <span class="bento-tag"><i class="fa-solid fa-route"></i> Örganiş yöli</span>
+                        <h3>Bosqiçma-bosqiç darslar</h3>
+                        <p>Har bir dars 2–3 daqiqa. Savollar rasm va videolar bilan, sinovlarda esa uçta "yurak".</p>
+                        <span class="bento-link">Darsni boşlaş <i class="fa-solid fa-arrow-right"></i></span>
                     </div>
                     <div class="bento-visual path-visual" aria-hidden="true">
                         <span class="pv-node done"><i class="fa-solid fa-check"></i></span>
@@ -292,24 +238,24 @@
                 <a href="{% url 'alphabet' %}" class="bento-card bento-alphabet reveal" style="--d: 1">
                     <div class="bento-visual letters-visual" aria-hidden="true">
                         <span>A</span><span>B</span><span>D</span><span>E</span><span>F</span>
-                        <span>G</span><span class="hl">O'</span><span>Sh</span><span>Ch</span><span>Ng</span>
+                        <span>G</span><span class="hl">Ö</span><span>Ğ</span><span>Ş</span><span>Ç</span>
                     </div>
                     <div class="bento-text">
                         <span class="bento-tag"><i class="fa-solid fa-hand"></i> Alifbo</span>
                         <h3>Daktil alifbosi</h3>
-                        <p>{{ stats.letters }} ta harfning har biri rasm, video va misol so'z bilan.</p>
+                        <p>{{ stats.letters }} ta harfning har biri rasm, video va misol söz bilan.</p>
                     </div>
                 </a>
 
                 <a href="{% url 'dictionary' %}" class="bento-card bento-dict reveal" style="--d: 0">
                     <div class="bento-visual topics-visual" aria-hidden="true">
-                        <span>👋 Tanishuv</span><span>🔢 Raqamlar</span><span>🎨 Ranglar</span>
-                        <span>🥕 Sabzavotlar</span><span>😊 His-tuyg'ular</span>
+                        <span>👋 Tanişuv</span><span>🔢 Raqamlar</span><span>🎨 Ranglar</span>
+                        <span>🥕 Sabzavotlar</span><span>😊 His-tuyğular</span>
                     </div>
                     <div class="bento-text">
-                        <span class="bento-tag"><i class="fa-solid fa-book-open"></i> Lug'at</span>
-                        <h3>Video lug'at</h3>
-                        <p>Mavzular bo'yicha so'zlar, bo'g'inlar va imo-ishora videolari.</p>
+                        <span class="bento-tag"><i class="fa-solid fa-book-open"></i> Luğat</span>
+                        <h3>Video luğat</h3>
+                        <p>Mavzular böyiça sözlar, böğinlar va imo-işora videolari.</p>
                     </div>
                 </a>
 
@@ -317,14 +263,14 @@
                     <div class="bento-visual streak-visual" aria-hidden="true">
                         <div class="streak-flame"><i class="fa-solid fa-fire"></i><strong>7</strong></div>
                         <div class="streak-week">
-                            <span class="on">Du</span><span class="on">Se</span><span class="on">Ch</span>
-                            <span class="on">Pa</span><span class="on">Ju</span><span class="on">Sh</span><span class="today">Ya</span>
+                            <span class="on">Du</span><span class="on">Se</span><span class="on">Ç</span>
+                            <span class="on">Pa</span><span class="on">Ju</span><span class="on">Ş</span><span class="today">Ya</span>
                         </div>
                     </div>
                     <div class="bento-text">
                         <span class="bento-tag"><i class="fa-solid fa-bolt"></i> Odat</span>
                         <h3>Kunlik streak va XP</h3>
-                        <p>Har kuni mashq qiling, XP to'plang va ketma-ket kunlaringizni saqlang.</p>
+                        <p>Har kuni maşq qiling, XP töplang va ketma-ket kunlaringizni saqlang.</p>
                     </div>
                 </div>
 
@@ -336,7 +282,7 @@
                     <div class="bento-text">
                         <span class="bento-tag"><i class="fa-solid fa-certificate"></i> Natija</span>
                         <h3>Sertifikat</h3>
-                        <p>Kurs yakunida testdan o'tib, bilimingizni tasdiqlovchi sertifikat oling.</p>
+                        <p>Kurs yakunida testdan ötib, bilimingizni tasdiqlovçi sertifikat oling.</p>
                     </div>
                 </div>
             </div>
@@ -350,11 +296,11 @@
                 <div class="download-content">
                     <span class="home-eyebrow">Mobil ilova</span>
                     <h2>Har doim yoningizda</h2>
-                    <p>Android ilovani yuklab oling va istalgan joyda imo-ishora tilidan foydalaning.</p>
+                    <p>Android ilovani yuklab oling va istalgan joyda imo-işora tilidan foydalaning.</p>
                     <ul class="download-features">
-                        <li><i class="fa-solid fa-circle-check"></i> Lug'at va tarjimon</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Imo-ishora o'rganish kurslari</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Kamera orqali o'qish (tez kunda)</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Luğat va tarjimon</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Imo-işora örganiş kurslari</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Kamera orqali öqiş (tez kunda)</li>
                     </ul>
                     <div class="store-buttons">
                         <a href="https://play.google.com/store/apps/details?id=learn.remu.uzsl" class="store-btn" target="_blank" rel="noopener">
@@ -378,12 +324,12 @@
                                 <div class="phone-progress"><span></span></div>
                                 <i class="fa-solid fa-heart"></i>
                             </div>
-                            <p class="phone-q">Ushbu imo-ishora qaysi harf?</p>
+                            <p class="phone-q">Uşbu imo-işora qaysi harf?</p>
                             <div class="phone-media"><img src="{% static 'img/hero/s.webp' %}" alt=""></div>
                             <div class="phone-options">
                                 <span>M</span><span class="ok">S</span><span>A</span><span>R</span>
                             </div>
-                            <div class="phone-cta">Davom etish</div>
+                            <div class="phone-cta">Davom etiş</div>
                         </div>
                     </div>
                     <div class="phone-float phone-float-1"><i class="fa-solid fa-fire"></i> 7 kun</div>
@@ -397,14 +343,14 @@
     <section class="home-section home-cta">
         <div class="container">
             <div class="cta-card reveal">
-                <h2>Bugun birinchi darsni boshlang</h2>
-                <p>Ro'yxatdan o'ting — progressingiz saytda ham, ilovada ham saqlanadi.</p>
+                <h2>Bugun birinçi darsni boşlang</h2>
+                <p>Röyxatdan öting — progressingiz saytda ham, ilovada ham saqlanadi.</p>
                 <div class="cta-buttons">
                     {% if user.is_authenticated %}
-                        <a href="{% url 'path' %}" class="btn-light btn-large">Darslarga o'tish <i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="{% url 'path' %}" class="btn-light btn-large">Darslarga ötiş <i class="fa-solid fa-arrow-right"></i></a>
                     {% else %}
-                        <a href="{% url 'signup' %}" class="btn-light btn-large">Bepul ro'yxatdan o'tish <i class="fa-solid fa-arrow-right"></i></a>
-                        <a href="{% url 'login' %}" class="btn-ghost-light btn-large">Kirish</a>
+                        <a href="{% url 'signup' %}" class="btn-light btn-large">Bepul röyxatdan ötiş <i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="{% url 'login' %}" class="btn-ghost-light btn-large">Kiriş</a>
                     {% endif %}
                 </div>
             </div>

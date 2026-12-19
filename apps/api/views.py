@@ -47,7 +47,7 @@ class RegisterView(APIView):
     throttle_scope = 'auth'
 
     @extend_schema(tags=['Auth'], request=s.RegisterSerializer, responses={201: s.AuthResponseSerializer},
-                   summary="Ro'yxatdan o'tish")
+                   summary="Röyxatdan ötiş")
     def post(self, request):
         ser = s.RegisterSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -63,7 +63,7 @@ class LoginView(APIView):
     throttle_scope = 'auth'
 
     @extend_schema(tags=['Auth'], request=s.LoginSerializer, responses={200: s.AuthResponseSerializer},
-                   summary="Tizimga kirish (email + parol)")
+                   summary="Tizimga kiriş (email + parol)")
     def post(self, request):
         ser = s.LoginSerializer(data=request.data, context={'request': request})
         ser.is_valid(raise_exception=True)
@@ -116,7 +116,7 @@ class GoogleLoginView(_SocialLoginView):
 
     @extend_schema(tags=['Auth'], request=s.GoogleLoginSerializer,
                    responses={200: s.SocialAuthResponseSerializer, 201: s.SocialAuthResponseSerializer},
-                   summary="Google orqali kirish (token bilan chaqirilsa — profilga ulash)")
+                   summary="Google orqali kiriş (token bilan çaqirilsa — profilga ulaş)")
     def post(self, request):
         return super().post(request)
 
@@ -134,7 +134,7 @@ class TelegramLoginView(_SocialLoginView):
 
     @extend_schema(tags=['Auth'], request=s.TelegramLoginSerializer,
                    responses={200: s.SocialAuthResponseSerializer, 201: s.SocialAuthResponseSerializer},
-                   summary="Telegram orqali kirish (token bilan chaqirilsa — profilga ulash)")
+                   summary="Telegram orqali kiriş (token bilan çaqirilsa — profilga ulaş)")
     def post(self, request):
         return super().post(request)
 
@@ -143,7 +143,7 @@ class SocialDisconnectView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(tags=['Profil'], request=None, responses={200: s.UserSerializer},
-                   summary="Google yoki Telegram'ni profildan uzish")
+                   summary="Google yoki Telegram'ni profildan uziş")
     def delete(self, request, provider):
         user = request.user
         accounts = user.socialaccount_set.filter(provider=provider)
@@ -152,7 +152,7 @@ class SocialDisconnectView(APIView):
         other_ways = user.has_usable_password() or user.socialaccount_set.exclude(provider=provider).exists()
         if not other_ways:
             return Response(
-                {'detail': "Bu yagona kirish usulingiz. Avval parol o'rnating yoki boshqa xizmatni ulang."},
+                {'detail': "Bu yagona kiriş usulingiz. Avval parol örnating yoki boşqa xizmatni ulang."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         accounts.delete()
@@ -163,17 +163,17 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(tags=['Auth'], request=s.RefreshInputSerializer, responses={204: None},
-                   summary="Chiqish (refresh tokenni bekor qilish)")
+                   summary="Çiqiş (refresh tokenni bekor qiliş)")
     def post(self, request):
         ser = s.RefreshInputSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         try:
             token = RefreshToken(ser.validated_data['refresh'])
             if str(token.get('user_id')) != str(request.user.pk):
-                return Response({'detail': "Token boshqa foydalanuvchiga tegishli."}, status=400)
+                return Response({'detail': "Token boşqa foydalanuvçiga tegişli."}, status=400)
             token.blacklist()
         except TokenError:
-            return Response({'detail': "Token yaroqsiz yoki muddati o'tgan."}, status=400)
+            return Response({'detail': "Token yaroqsiz yoki muddati ötgan."}, status=400)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -182,7 +182,7 @@ class PasswordChangeView(APIView):
     throttle_scope = 'auth'
 
     @extend_schema(tags=['Auth'], request=s.PasswordChangeSerializer, responses={200: s.TokenPairSerializer},
-                   summary="Parolni o'zgartirish (boshqa qurilmalardagi sessiyalar yopiladi)")
+                   summary="Parolni özgartiriş (boşqa qurilmalardagi sessiyalar yopiladi)")
     def post(self, request):
         ser = s.PasswordChangeSerializer(data=request.data, context={'request': request})
         ser.is_valid(raise_exception=True)
@@ -202,13 +202,13 @@ class PasswordChangeView(APIView):
 class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(tags=['Profil'], responses=s.UserSerializer, summary="Joriy foydalanuvchi")
+    @extend_schema(tags=['Profil'], responses=s.UserSerializer, summary="Joriy foydalanuvçi")
     def get(self, request):
         _profile(request.user)
         return Response(s.UserSerializer(request.user).data)
 
     @extend_schema(tags=['Profil'], request=s.ProfileUpdateSerializer, responses=s.UserSerializer,
-                   summary="Profil va onboarding javoblarini yangilash")
+                   summary="Profil va onboarding javoblarini yangilaş")
     def patch(self, request):
         ser = s.ProfileUpdateSerializer(request.user, data=request.data, partial=True)
         ser.is_valid(raise_exception=True)
@@ -217,7 +217,7 @@ class MeView(APIView):
         return Response(s.UserSerializer(request.user).data)
 
     @extend_schema(tags=['Profil'], request=s.AccountDeleteSerializer, responses={204: None},
-                   summary="Akkauntni butunlay o'chirish (App Store / Google Play talabi)")
+                   summary="Akkauntni butunlay öçiriş (App Store / Google Play talabi)")
     def delete(self, request):
         ser = s.AccountDeleteSerializer(data=request.data, context={'request': request})
         ser.is_valid(raise_exception=True)
@@ -229,7 +229,7 @@ class OnboardingOptionsView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(tags=['Profil'], responses=s.OnboardingOptionsSerializer,
-                   summary="Onboarding savollari uchun variantlar")
+                   summary="Onboarding savollari uçun variantlar")
     def get(self, request):
         def pack(choices):
             return [{'value': v, 'label': l} for v, l in choices]
@@ -300,7 +300,7 @@ class TopicListView(generics.ListAPIView):
     def get_queryset(self):
         return Topic.objects.annotate(word_count=Count('words')).filter(word_count__gt=0)
 
-    @extend_schema(tags=['Kontent'], summary="Lug'at mavzulari")
+    @extend_schema(tags=['Kontent'], summary="Luğat mavzulari")
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
@@ -322,9 +322,9 @@ class WordListView(generics.ListAPIView):
             qs = qs.exclude(video='')
         return qs
 
-    @extend_schema(tags=['Kontent'], summary="Lug'atdagi so'zlar", parameters=[
+    @extend_schema(tags=['Kontent'], summary="Luğatdagi sözlar", parameters=[
         OpenApiParameter('topic', str, description="Mavzu slug'i, masalan: ranglar", required=False),
-        OpenApiParameter('search', str, description="So'z bo'yicha qidiruv", required=False),
+        OpenApiParameter('search', str, description="Söz böyiça qidiruv", required=False),
         OpenApiParameter('has_video', bool, description="Faqat videosi borlar", required=False),
     ])
     def get(self, request, *args, **kwargs):
@@ -336,7 +336,7 @@ class WordDetailView(generics.RetrieveAPIView):
     serializer_class = s.WordSerializer
     queryset = Word.objects.select_related('topic')
 
-    @extend_schema(tags=['Kontent'], summary="Bitta so'z")
+    @extend_schema(tags=['Kontent'], summary="Bitta söz")
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
@@ -349,7 +349,7 @@ class CourseView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(tags=['Darslar'], responses=s.CourseSerializer,
-                   summary="O'rganish yo'li: bo'limlar va darslar holati (token bo'lsa — shaxsiy)")
+                   summary="Örganiş yöli: bölimlar va darslar holati (token bölsa — şaxsiy)")
     def get(self, request):
         lessons = ordered_lessons()
         done = completed_keys(request.user)
@@ -370,7 +370,7 @@ class LessonDetailView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(tags=['Darslar'], responses=s.LessonDetailSerializer,
-                   summary="Dars ma'lumoti va tasodifiy savollar (har chaqiruvda yangi)")
+                   summary="Dars ma'lumoti va tasodifiy savollar (har çaqiruvda yangi)")
     def get(self, request, key):
         lesson = get_object_or_404(Lesson, key=key)
         lessons = ordered_lessons()
@@ -388,7 +388,7 @@ class LessonCompleteView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(tags=['Darslar'], request=s.LessonCompleteSerializer, responses=s.LessonResultSerializer,
-                   summary="Darsni yakunlash — XP serverda hisoblanadi")
+                   summary="Darsni yakunlaş — XP serverda hisoblanadi")
     def post(self, request, key):
         lesson = get_object_or_404(Lesson, key=key)
         ser = s.LessonCompleteSerializer(data=request.data)
@@ -398,7 +398,7 @@ class LessonCompleteView(APIView):
         lessons = ordered_lessons()
         statuses = lesson_statuses(lessons, completed_keys(request.user))
         if statuses.get(lesson.key) == 'locked':
-            return Response({'detail': "Bu dars hali ochilmagan. Avvalgi darslarni yakunlang."},
+            return Response({'detail': "Bu dars hali oçilmagan. Avvalgi darslarni yakunlang."},
                             status=status.HTTP_403_FORBIDDEN)
 
         passed, xp = compute_xp(lesson, data['mistakes'])
@@ -445,7 +445,7 @@ class TranslateView(APIView):
     throttle_scope = 'translate'
 
     @extend_schema(tags=['Tarjimon'], request=s.TranslateInputSerializer, responses=s.TranslateResultSerializer,
-                   summary="Matn → imo-ishora ketma-ketligi (so'z videolari yoki daktil harflar)")
+                   summary="Matn → imo-işora ketma-ketligi (söz videolari yoki daktil harflar)")
     def post(self, request):
         ser = s.TranslateInputSerializer(data=request.data)
         ser.is_valid(raise_exception=True)

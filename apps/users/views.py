@@ -24,10 +24,10 @@ def get_client_ip(request):
 
 
 PASSWORD_ERRORS_UZ = {
-    'password_too_short': "Parol kamida 8 ta belgidan iborat bo'lishi kerak.",
-    'password_too_common': "Bu parol juda oddiy — boshqasini tanlang.",
-    'password_entirely_numeric': "Parol faqat raqamlardan iborat bo'lmasligi kerak.",
-    'password_too_similar': "Parol ismingiz yoki pochtangizga juda o'xshash.",
+    'password_too_short': "Parol kamida 8 ta belgidan iborat bölişi kerak.",
+    'password_too_common': "Bu parol juda oddiy — boşqasini tanlang.",
+    'password_entirely_numeric': "Parol faqat raqamlardan iborat bölmasligi kerak.",
+    'password_too_similar': "Parol ismingiz yoki poçtangizga juda öxşaş.",
 }
 
 
@@ -59,7 +59,7 @@ def _social_login(request, verify, login_with):
         if not isinstance(payload, dict):
             raise ValueError
     except ValueError:
-        return JsonResponse({'detail': "So'rov noto'g'ri."}, status=400)
+        return JsonResponse({'detail': "Sörov notöğri."}, status=400)
 
     next_url = payload.pop('next', None)
     link_to = request.user if request.user.is_authenticated else None
@@ -112,7 +112,7 @@ def login_view(request):
         # Verify Turnstile
         turnstile_token = request.POST.get('cf-turnstile-response', '')
         if not verify_turnstile(turnstile_token, get_client_ip(request)):
-            messages.error(request, "Xavfsizlik tekshiruvi muvaffaqiyatsiz. Qaytadan urinib ko'ring.")
+            messages.error(request, "Xavfsizlik tekşiruvi muvaffaqiyatsiz. Qaytadan urinib köring.")
             return render(request, 'users/auth/login.html', _auth_context(request, email=email))
 
         # In our signup, we set username = email (older accounts may differ in letter case)
@@ -121,7 +121,7 @@ def login_view(request):
         if user is not None:
             login(request, user)
             return redirect(_safe_next(request) or 'path')
-        messages.error(request, "Elektron pochta yoki parol noto'g'ri kiritildi.")
+        messages.error(request, "Elektron poçta yoki parol notöğri kiritildi.")
         return render(request, 'users/auth/login.html', _auth_context(request, email=email))
 
     return render(request, 'users/auth/login.html', _auth_context(request))
@@ -142,20 +142,20 @@ def signup_view(request):
         # Verify Turnstile
         turnstile_token = request.POST.get('cf-turnstile-response', '')
         if not verify_turnstile(turnstile_token, get_client_ip(request)):
-            messages.error(request, "Xavfsizlik tekshiruvi muvaffaqiyatsiz. Qaytadan urinib ko'ring.")
+            messages.error(request, "Xavfsizlik tekşiruvi muvaffaqiyatsiz. Qaytadan urinib köring.")
             return render(request, 'users/auth/register.html', _auth_context(request, **form_ctx))
 
         error = None
         if not full_name or not email or not password:
-            error = "Iltimos, barcha maydonlarni to'ldiring."
+            error = "Iltimos, barça maydonlarni töldiring."
         else:
             try:
                 validate_email(email)
             except ValidationError:
-                error = "Elektron pochta manzili noto'g'ri."
+                error = "Elektron poçta manzili notöğri."
         if not error and (User.objects.filter(email__iexact=email).exists()
                           or User.objects.filter(username__iexact=email).exists()):
-            error = "Ushbu elektron pochta ro'yxatdan o'tgan."
+            error = "Uşbu elektron poçta röyxatdan ötgan."
         if not error:
             try:
                 validate_password(password, user=User(username=email, email=email, first_name=full_name))

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ro'yxatdan o'tish - Remu Academy</title>
+    <title>Röyxatdan ötiş - Remu Academy</title>
     
     <meta name="theme-color" content="#0a1120">
     <meta name="mobile-web-app-capable" content="yes">
@@ -258,8 +258,8 @@
     <!-- Main Auth Card -->
     <div class="auth-container">
         <div class="auth-header">
-            <h1>Ro'yxatdan o'tish 🚀</h1>
-            <p>O'zbek imo-ishora tili olamiga qo'shiling</p>
+            <h1>Röyxatdan ötiş 🚀</h1>
+            <p>Özbek imo-işora tili olamiga qöşiling</p>
         </div>
 
         {% if messages %}
@@ -282,7 +282,7 @@
             </div>
             
             <div class="input-group">
-                <label>Elektron pochta</label>
+                <label>Elektron poçta</label>
                 <input type="email" name="email" class="input-field" placeholder="ismingiz@email.com" value="{{ email|default:'' }}" autocomplete="email" required>
                 <i class="fa-solid fa-envelope input-icon"></i>
             </div>
@@ -292,19 +292,19 @@
                 <input type="password" name="password" class="input-field" placeholder="••••••••" autocomplete="new-password" minlength="8" required>
                 <i class="fa-solid fa-lock input-icon"></i>
             </div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 15px; margin-top: 5px;">Ro'yxatdan o'tish orqali siz bizning <a href="{% url 'terms' %}" style="color: var(--primary); text-decoration: none;">foydalanish shartlari</a> va <a href="{% url 'privacy' %}" style="color: var(--primary); text-decoration: none;">maxfiylik siyosatiga</a> rozilik bildirasiz.</p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 15px; margin-top: 5px;">Röyxatdan ötiş orqali siz bizning <a href="{% url 'terms' %}" style="color: var(--primary); text-decoration: none;">foydalaniş şartlari</a> va <a href="{% url 'privacy' %}" style="color: var(--primary); text-decoration: none;">maxfiylik siyosatiga</a> rozilik bildirasiz.</p>
 
             <div style="margin-bottom: 16px; display: flex; justify-content: center;">
                 <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light" data-callback="onTurnstileSuccess"></div>
             </div>
 
-            <button type="submit" class="btn-submit" id="submitBtn" disabled style="opacity: 0.5; cursor: not-allowed;">Ro'yxatdan o'tish</button>
+            <button type="submit" class="btn-submit" id="submitBtn" disabled style="opacity: 0.5; cursor: not-allowed;">Röyxatdan ötiş</button>
         </form>
 
         {% include 'users/auth/_social.html' with mode='signup' %}
 
         <div class="auth-footer">
-            Akkauntingiz bormi? <a href="{% url 'login' %}">Tizimga kirish</a>
+            Akkauntingiz bormi? <a href="{% url 'login' %}">Tizimga kiriş</a>
         </div>
     </div>
 

@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         if (themeToggleMobileBtn) {
-            themeToggleMobileBtn.innerHTML = `<span>Mavzuni o'zgartirish</span> <i class="fa-solid ${iconClass}"></i>`;
+            themeToggleMobileBtn.innerHTML = `<span>Mavzuni özgartiriş</span> <i class="fa-solid ${iconClass}"></i>`;
         }
     }
 
@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (themeToggleMobileBtn) themeToggleMobileBtn.addEventListener('click', toggleTheme);
 
     // ---- Navbar Scroll Effect ----
-    window.addEventListener('scroll', () => {
+    if (navbar) window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
             navbar.classList.add('scrolled');
         } else {
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isRecording = true;
                 finalTranscript = '';
                 micBtn.classList.add('recording');
-                micBtn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>To'xtatish</span>`;
+                micBtn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>Töxtatiş</span>`;
                 showToast('Mikrofon yoqildi — gapiring', 'success');
             };
 
@@ -160,11 +160,11 @@ document.addEventListener('DOMContentLoaded', () => {
             recognition.onerror = (event) => {
                 console.warn('Speech recognition error:', event.error);
                 if (event.error === 'not-allowed') {
-                    showToast('Mikrofonga ruxsat berilmadi. Brauzer sozlamalarini tekshiring.', 'error');
+                    showToast('Mikrofonga ruxsat berilmadi. Brauzer sozlamalarini tekşiring.', 'error');
                 } else if (event.error === 'no-speech') {
-                    showToast('Ovoz eshitilmadi. Qayta urinib ko\'ring.', 'warning');
+                    showToast('Ovoz eşitilmadi. Qayta urinib köring.', 'warning');
                 } else if (event.error === 'network') {
-                    showToast('Tarmoq xatosi. Internetni tekshiring.', 'error');
+                    showToast('Tarmoq xatosi. Internetni tekşiring.', 'error');
                 } else {
                     showToast('Xatolik yuz berdi: ' + event.error, 'error');
                 }
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         function stopRecording() {
             isRecording = false;
             micBtn.classList.remove('recording');
-            micBtn.innerHTML = `<i class="fa-solid fa-microphone"></i> <span>Gapirish</span>`;
+            micBtn.innerHTML = `<i class="fa-solid fa-microphone"></i> <span>Gapiriş</span>`;
             if (recognition) {
                 try { recognition.stop(); } catch(e) {}
             }
@@ -195,13 +195,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         micBtn.addEventListener('click', () => {
             if (!SpeechRecognition) {
-                showToast('Bu brauzer ovozni yozishni qo\'llab-quvvatlamaydi. Chrome yoki Edge ishlatib ko\'ring.', 'error');
+                showToast('Bu brauzer ovozni yozişni qöllab-quvvatlamaydi. Chrome yoki Edge işlatib köring.', 'error');
                 return;
             }
 
             if (isRecording) {
                 stopRecording();
-                showToast('Ovoz yozish to\'xtatildi', 'warning');
+                showToast('Ovoz yoziş töxtatildi', 'warning');
             } else {
                 if (textInput) {
                     textInput.dataset.prevText = textInput.value;
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const text = textInput.value.trim();
             
             if (!text) {
-                showToast('Iltimos, tarjima qilish uchun matn kiriting', 'error');
+                showToast('Iltimos, tarjima qiliş uçun matn kiriting', 'error');
                 textInput.focus();
                 return;
             }
@@ -238,12 +238,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let isPlayingSl = false;
     let slLoadingTimer = null;
     let slFrameTimer = null;
-    const slImageUrl = char => `/static/img/alphabet/${encodeURIComponent(char)}.png`;
+    const slImageUrl = Uz.signImage;
 
-    // Uzbek Latin letters; digraphs (sh, ch, ng, o', g') are single signs
+    // One sign per letter; text typed in the old spelling (sh, ch, o', g') works too
     function tokenizeUz(text) {
-        const raw = text.toLowerCase().replace(/[\u2018\u2019\u02BB\u02BC`\u00B4]/g, "'").replace(/\s+/g, ' ');
-        return (raw.match(/sh|ch|ng|o'|g'|[a-z]| /g) || [])
+        const raw = Uz.toNew(text).toLowerCase().replace(/\s+/g, ' ');
+        return (raw.match(/[a-zşçöğ ]/g) || [])
             .map(char => ({ char, type: char === ' ' ? 'space' : 'letter' }));
     }
 
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
         slCurrentIndex = 0;
         if (!slSequence.some(s => s.type === 'letter')) {
             resetVideo();
-            showToast("Matnda o'zbek lotin harflari topilmadi", 'error');
+            showToast("Matnda özbek lotin harflari topilmadi", 'error');
             return;
         }
 
@@ -512,7 +512,7 @@ function showSlTextResult(text) {
     document.getElementById('btn-copy-text').disabled = false;
     
     document.getElementById('sl-result-content').innerHTML = `<span style="color:var(--primary);">"${text}"</span>`;
-    window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Imo-ishora matnga muvaffaqiyatli o\'girildi!', type: 'success'}}));
+    window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Imo-işora matnga muvaffaqiyatli ögirildi!', type: 'success'}}));
 }
 
 let currentStream = null;
@@ -533,14 +533,14 @@ function toggleCameraScan() {
         
         // Reset button UI
         if(btnBox) {
-            btnBox.innerHTML = 'Kamerani yoqish <i class="fa-solid fa-video"></i>';
+            btnBox.innerHTML = 'Kamerani yoqiş <i class="fa-solid fa-video"></i>';
         }
-        window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Kamera o\'chirildi.', type: 'warning'}}));
+        window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Kamera öçirildi.', type: 'warning'}}));
         return;
     }
 
     // Attempt to start Camera
-    window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Kameraga ruxsat so\'ralmoqda...', type: 'info'}}));
+    window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Kameraga ruxsat söralmoqda...', type: 'info'}}));
     
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         navigator.mediaDevices.getUserMedia({ video: true })
@@ -554,7 +554,7 @@ function toggleCameraScan() {
                 document.getElementById('sl-video-upload').value = '';
                 
                 if(btnBox) {
-                    btnBox.innerHTML = 'Kamerani to\'xtatish <i class="fa-solid fa-video-slash"></i>';
+                    btnBox.innerHTML = 'Kamerani töxtatiş <i class="fa-solid fa-video-slash"></i>';
                 }
                 
                 resetSlResultAndLoad();
@@ -562,23 +562,23 @@ function toggleCameraScan() {
                 // Mock API processing while camera is on
                 setTimeout(() => {
                     if (currentStream) { // only show result if camera wasn't disabled yet
-                        showSlTextResult("Xayrli kun, ishlaringiz yaxshimi?");
+                        showSlTextResult("Xayrli kun, işlaringiz yaxşimi?");
                     }
                 }, 4000);
             })
             .catch((err) => {
                 console.error("Kamera xatosi:", err);
-                window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Kameraga ulanib bo\'lmadi! Ruxsatni sozlang.', type: 'error'}}));
+                window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Kameraga ulanib bölmadi! Ruxsatni sozlang.', type: 'error'}}));
             });
     } else {
-        window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Brauzeringiz kamerani qo\'llab quvvatlamaydi.', type: 'error'}}));
+        window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Brauzeringiz kamerani qöllab quvvatlamaydi.', type: 'error'}}));
     }
 }
 
 function simulateVideoSignScan(input) {
     if (input.files && input.files[0]) {
         const file = input.files[0];
-        window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Fayl yuklandi. Tahlil boshlanmoqda...', type: 'success'}}));
+        window.dispatchEvent(new CustomEvent('toast', {detail: {message: 'Fayl yuklandi. Tahlil boşlanmoqda...', type: 'success'}}));
         
         document.getElementById('camera-placeholder').innerHTML = `
             <div style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;">
@@ -592,11 +592,11 @@ function simulateVideoSignScan(input) {
         
         // Mock processing
         setTimeout(() => {
-            showSlTextResult("Bu " + file.name + " faylidan chiqarilgan matn namunasi.");
+            showSlTextResult("Bu " + file.name + " faylidan çiqarilgan matn namunasi.");
             document.getElementById('camera-placeholder').innerHTML = `
                 <i class="fa-solid fa-video text-muted" style="font-size: 3rem; margin-bottom: 15px;"></i>
                 <h4>Kamerangizni yoqing yoki tayyor fayl yuklang</h4>
-                <p class="text-muted text-sm mt-2">Imo-ishorani kompyuter o'qiydi va uni matnga aylantiradi.</p>
+                <p class="text-muted text-sm mt-2">Imo-işorani kompyuter öqiydi va uni matnga aylantiradi.</p>
             `;
             input.value = ''; // format it again
         }, 3000);
@@ -688,7 +688,7 @@ function simulateVideoSignScan(input) {
 
         // ---------- 1. Listening ----------
         resetPlayer();
-        els.glosses.innerHTML = '<span class="demo-gloss-hint">Tarjima ketma-ketligi shu yerda chiqadi</span>';
+        els.glosses.innerHTML = '<span class="demo-gloss-hint">Tarjima ketma-ketligi şu yerda çiqadi</span>';
         setTranscript('', '', false);
         await wait(700);
 

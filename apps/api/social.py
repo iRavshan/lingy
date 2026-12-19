@@ -37,7 +37,7 @@ def _google_jwks():
 def verify_google_id_token(id_token):
     client_ids = settings.GOOGLE_CLIENT_IDS
     if not client_ids:
-        raise SocialAuthError("Google orqali kirish serverda sozlanmagan.")
+        raise SocialAuthError("Google orqali kiriş serverda sozlanmagan.")
     try:
         signing_key = _google_jwks().get_signing_key_from_jwt(id_token)
         claims = jwt.decode(
@@ -45,7 +45,7 @@ def verify_google_id_token(id_token):
             audience=client_ids, options={'require': ['exp', 'iat', 'iss', 'sub', 'aud']},
         )
     except jwt.PyJWTError:
-        raise SocialAuthError("Google tokeni yaroqsiz yoki muddati o'tgan.")
+        raise SocialAuthError("Google tokeni yaroqsiz yoki muddati ötgan.")
     if claims.get('iss') not in GOOGLE_ISSUERS:
         raise SocialAuthError("Google tokeni yaroqsiz.")
     if not claims.get('email') or not claims.get('email_verified'):
@@ -60,21 +60,21 @@ def verify_telegram_login(data):
     """
     bot_token = settings.TELEGRAM_BOT_TOKEN
     if not bot_token:
-        raise SocialAuthError("Telegram orqali kirish serverda sozlanmagan.")
+        raise SocialAuthError("Telegram orqali kiriş serverda sozlanmagan.")
 
     fields = {k: str(v) for k, v in data.items() if k != 'hash' and v not in (None, '')}
     check_string = '\n'.join(f'{k}={fields[k]}' for k in sorted(fields))
     secret = hashlib.sha256(bot_token.encode()).digest()
     expected = hmac.new(secret, check_string.encode(), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, str(data.get('hash', ''))):
-        raise SocialAuthError("Telegram ma'lumotlari imzosi noto'g'ri.")
+        raise SocialAuthError("Telegram ma'lumotlari imzosi notöğri.")
 
     try:
         auth_date = int(data['auth_date'])
     except (KeyError, TypeError, ValueError):
-        raise SocialAuthError("Telegram ma'lumotlari to'liq emas.")
+        raise SocialAuthError("Telegram ma'lumotlari töliq emas.")
     if time.time() - auth_date > settings.TELEGRAM_AUTH_MAX_AGE:
-        raise SocialAuthError("Telegram orqali kirish muddati o'tgan. Qaytadan urinib ko'ring.")
+        raise SocialAuthError("Telegram orqali kiriş muddati ötgan. Qaytadan urinib köring.")
     return data
 
 
@@ -101,13 +101,13 @@ def _existing_account(provider, uid, data, link_to):
     account = SocialAccount.objects.select_related('user').filter(provider=provider, uid=uid).first()
     if account:
         if link_to is not None and account.user_id != link_to.pk:
-            raise SocialAuthError("Bu akkaunt boshqa foydalanuvchiga ulangan.")
+            raise SocialAuthError("Bu akkaunt boşqa foydalanuvçiga ulangan.")
         account.extra_data = data
         account.save(update_fields=['extra_data'])
         return account.user
     if link_to is not None:
         if SocialAccount.objects.filter(user=link_to, provider=provider).exists():
-            raise SocialAuthError("Sizning profilingizga bu xizmatning boshqa akkaunti allaqachon ulangan.")
+            raise SocialAuthError("Sizning profilingizga bu xizmatning boşqa akkaunti allaqaçon ulangan.")
         SocialAccount.objects.create(user=link_to, provider=provider, uid=uid, extra_data=data)
         return link_to
     return None

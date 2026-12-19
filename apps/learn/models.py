@@ -6,16 +6,16 @@ class Letter(models.Model):
     """A letter of the Uzbek fingerspelling (daktil) alphabet."""
     TYPE_CHOICES = [
         ('vowel', 'Unli'),
-        ('consonant', 'Undosh'),
+        ('consonant', 'Undoş'),
     ]
 
-    letter = models.CharField(max_length=3, help_text="Masalan: A, O', Sh")
+    letter = models.CharField(max_length=3, help_text="Masalan: A, Ö, Ş")
     order = models.PositiveSmallIntegerField(default=0)
     type = models.CharField(max_length=10, choices=TYPE_CHOICES, default='consonant')
-    word = models.CharField(max_length=100, blank=True, help_text="Misol so'z")
-    description = models.TextField(blank=True, help_text="Ishora qanday ko'rsatiladi")
-    image = models.CharField(max_length=255, blank=True, help_text="static/ ichidagi yo'l")
-    video = models.CharField(max_length=255, blank=True, help_text="static/ ichidagi yo'l")
+    word = models.CharField(max_length=100, blank=True, help_text="Misol söz")
+    description = models.TextField(blank=True, help_text="Işora qanday körsatiladi")
+    image = models.CharField(max_length=255, blank=True, help_text="static/ içidagi yöl")
+    video = models.CharField(max_length=255, blank=True, help_text="static/ içidagi yöl")
 
     class Meta:
         ordering = ['order', 'id']
@@ -43,8 +43,8 @@ class Word(models.Model):
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name='words')
     emoji = models.CharField(max_length=16, blank=True)
     syllables = models.CharField(max_length=150, blank=True, help_text="Masalan: sa-lom")
-    image = models.CharField(max_length=255, blank=True, help_text="static/ ichidagi yo'l")
-    video = models.CharField(max_length=255, blank=True, help_text="static/ ichidagi yo'l")
+    image = models.CharField(max_length=255, blank=True, help_text="static/ içidagi yöl")
+    video = models.CharField(max_length=255, blank=True, help_text="static/ içidagi yöl")
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -55,7 +55,7 @@ class Word(models.Model):
 
 
 class Unit(models.Model):
-    """A section of the learning path (Bo'lim)."""
+    """A section of the learning path (Bölim)."""
     title = models.CharField(max_length=120)
     description = models.CharField(max_length=255, blank=True)
     icon = models.CharField(max_length=16, blank=True)
@@ -85,12 +85,12 @@ class Lesson(models.Model):
     xp = models.PositiveSmallIntegerField(default=10)
     letters = models.CharField(
         max_length=200,
-        help_text="Vergul bilan ajratilgan harflar: A,B yoki sinov uchun barcha qamrab olingan harflar",
+        help_text="Vergul bilan ajratilgan harflar: A,B yoki sinov uçun barça qamrab olingan harflar",
     )
     question_count = models.PositiveSmallIntegerField(
-        default=0, help_text="0 — har bir harf uchun 2 ta savol; sinovlarda odatda 15"
+        default=0, help_text="0 — har bir harf uçun 2 ta savol; sinovlarda odatda 15"
     )
-    hearts = models.PositiveSmallIntegerField(default=0, help_text="0 — cheklovsiz; sinovlarda 3")
+    hearts = models.PositiveSmallIntegerField(default=0, help_text="0 — çeklovsiz; sinovlarda 3")
 
     class Meta:
         ordering = ['unit__order', 'order', 'id']

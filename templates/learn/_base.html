@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}O'rganish{% endblock %} - Remu Academy</title>
-    <meta name="description" content="O'zbek imo-ishora tilini qiziqarli mashqlar orqali bosqichma-bosqich o'rganing.">
+    <title>{% block title %}Örganiş{% endblock %} - Remu Academy</title>
+    <meta name="description" content="Özbek imo-işora tilini qiziqarli maşqlar orqali bosqiçma-bosqiç örganing.">
 
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#0a1120">
@@ -27,762 +27,13 @@
     <link rel="stylesheet" href="{% static 'css/theme.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="{% static 'learn/assets/theme.js' %}"></script>
+    <script src="{% static 'js/uz.js' %}"></script>
 
-    <style>
-
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-
-        body {
-            font-family: var(--font-body);
-            background: var(--bg-main);
-            color: var(--text-main);
-            line-height: 1.6;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* === App Layout === */
-        .app-layout {
-            display: flex;
-            max-width: 1400px;
-            margin: 0 auto;
-            min-height: 100vh;
-        }
-
-        /* === Left Sidebar (Desktop) === */
-        .sidebar {
-            width: 250px;
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            border-right: 1px solid var(--border-color);
-            padding: 30px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 40px;
-            background: var(--bg-main);
-            z-index: 100;
-        }
-        .sidebar-logo {
-            font-family: var(--font-heading);
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--primary);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding-left: 10px;
-        }
-        .sidebar-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .sidebar-menu a {
-            text-decoration: none;
-            color: var(--text-muted);
-            font-size: 1.1rem;
-            font-weight: 600;
-            padding: 14px 18px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            transition: all 0.2s;
-        }
-        .sidebar-menu a:hover {
-            background: var(--bg-card);
-            color: var(--text-main);
-        }
-        .sidebar-menu a.active {
-            color: var(--primary);
-            background: var(--primary-light);
-            border: 1px solid var(--border-color);
-        }
-        
-        .sidebar-menu .more-menu-wrapper { position: relative; width: 100%; display: flex; flex-direction: column; }
-        .sidebar-menu .more-dropdown {
-            position: absolute;
-            left: calc(100% + 10px);
-            bottom: -220px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            width: 260px;
-            opacity: 0;
-            visibility: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            backdrop-filter: var(--glass-blur);
-            z-index: 200;
-            pointer-events: none;
-            transform: translateY(10px);
-        }
-        .sidebar-menu .more-menu-wrapper:hover .more-dropdown {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-            transform: translateY(0);
-        }
-        .sidebar-menu .dropdown-divider {
-            height: 1px;
-            background: var(--border-color);
-            margin: 6px 12px;
-        }
-        .sidebar-menu .more-dropdown a {
-            padding: 12px 16px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--text-main);
-            border-radius: 12px;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: all 0.2s;
-            margin: 0; /* Clear any conflicting margins */
-        }
-        .sidebar-menu .more-dropdown a:hover {
-            background: var(--primary-light);
-            color: var(--primary);
-        }
-        .sidebar-menu .more-dropdown a.logout-btn { color: var(--danger); font-weight: 700; }
-        .sidebar-menu .more-dropdown a.logout-btn:hover { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
-
-        .certificate-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            position: relative;
-            overflow: hidden;
-        }
-        .certificate-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 4px;
-            background: linear-gradient(90deg, var(--gold), #f59e0b);
-        }
-        .certificate-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.15rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--text-main);
-        }
-        .cert-preview {
-            background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(245,158,11,0.05));
-            border: 1px solid rgba(251,191,36,0.3);
-            border-radius: 16px;
-            padding: 24px 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-            color: var(--text-main);
-            position: relative;
-        }
-        .cert-preview i.fa-award { 
-            font-size: 3.5rem; 
-            color: var(--gold); 
-            filter: drop-shadow(0 6px 12px rgba(245,158,11,0.3)); 
-        }
-        .cert-text { 
-            font-family: var(--font-heading); 
-            font-weight: 800; 
-            font-size: 1.05rem; 
-        }
-        .cert-progress-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            text-align: left;
-            margin-top: 4px;
-            width: 100%;
-        }
-        .cert-progress-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: var(--text-main);
-        }
-        .cert-progress-header span:last-child {
-            color: var(--gold);
-        }
-        .cert-progress-bar-wrap {
-            height: 12px;
-            background: var(--bg-main);
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-        .cert-progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #fcd34d, var(--gold));
-            border-radius: 20px;
-            box-shadow: 0 0 10px rgba(251,191,36,0.5);
-        }
-
-        /* === Main Content === */
-        .main-content {
-            flex: 1;
-            width: 100%;
-            margin: 0 auto;
-            padding-bottom: 100px;
-        }
-
-        /* === Mobile Top Bar === */
-        .mobile-top-bar {
-            display: none; /* hidden on desktop */
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: var(--bg-nav);
-            backdrop-filter: var(--glass-blur);
-            border-bottom: 1px solid var(--border-color);
-            height: 60px;
-            padding: 0 20px;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .mobile-logo {
-            font-family: var(--font-heading);
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--primary);
-            text-decoration: none;
-        }
-
-        /* === Right Progression Panel === */
-        .right-panel {
-            width: 300px;
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            padding: 30px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .theme-toggle {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-card);
-            color: var(--text-muted);
-            font-size: 1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-        .theme-toggle:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .top-stats {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-        .stat-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-weight: 700;
-            font-size: 0.95rem;
-        }
-        .stat-item i { font-size: 1.1rem; }
-        .stat-fire { color: #f97316; }
-        .stat-bolt { color: #4c8dff; }
-
-        /* === Unit Header === */
-        .unit-header {
-            max-width: 700px;
-            margin: 0 auto;
-            padding: 35px 20px 10px;
-        }
-        .unit-banner {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 20px;
-            padding: 18px 30px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 10px 40px rgba(76, 141, 255,0.25);
-        }
-        .unit-banner-text h2 {
-            font-family: var(--font-heading);
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: white;
-            margin-bottom: 4px;
-        }
-        .unit-banner-text p {
-            color: rgba(255,255,255,0.8);
-            font-size: 0.9rem;
-        }
-        .unit-banner-icon {
-            width: 60px;
-            height: 60px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-        }
-
-        /* === Learning Path === */
-        .path-container {
-            max-width: 700px;
-            margin: 0 auto;
-            padding: 10px 20px 50px;
-            position: relative;
-        }
-
-        .path-row {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 110px;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Zigzag relative offsets */
-        .pos-left { margin-right: 150px; }
-        .pos-center { margin: 0; }
-        .pos-right { margin-left: 150px; }
-
-        /* === Node (Lesson Buttons) === */
-        .node {
-            width: 85px;
-            height: 85px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            position: relative;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
-            background: var(--bg-card);
-            border: 2px solid var(--border-color);
-            box-shadow: 0 8px 0 rgba(0,0,0,0.15), inset 0 4px 6px rgba(255,255,255,0.05);
-        }
-        .node:hover { transform: translateY(-4px); }
-        .node:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,0) !important; }
-
-        .node-icon {
-            font-size: 2.2rem;
-            position: relative;
-            z-index: 2;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Completed node */
-        .node.completed {
-            background: linear-gradient(145deg, var(--success), #059669);
-            border: none;
-            box-shadow: 0 8px 0 #047857, 0 15px 25px rgba(16,185,129,0.3), inset 0 4px 5px rgba(255,255,255,0.3);
-        }
-        .node.completed .node-icon { color: white; }
-        .node.completed .node-label { color: var(--text-main); }
-        .node.completed:active {
-            transform: translateY(8px);
-        }
-
-        /* Current / Active node */
-        .node.current {
-            background: linear-gradient(145deg, var(--secondary), #0b8577);
-            border: none;
-            box-shadow: 0 8px 0 #0a6d62, 0 0 35px rgba(31, 194, 176,0.5), inset 0 4px 5px rgba(255,255,255,0.3);
-            animation: nodePulse 2.5s ease-in-out infinite;
-        }
-        .node.current .node-icon { color: white; }
-        .node.current:active {
-            transform: translateY(8px);
-        }
-        
-        .node.current::before {
-            content: 'Davom etish';
-            position: absolute;
-            top: -58px;
-            left: 50%;
-            background: var(--secondary);
-            color: white;
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-size: 0.82rem;
-            font-family: var(--font-body);
-            font-weight: 800;
-            white-space: nowrap;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            border: 2px solid var(--border-color);
-            pointer-events: none;
-            z-index: 10;
-            animation: bounceTooltipText 2s ease-in-out infinite;
-        }
-        .node.current::after {
-            content: '';
-            position: absolute;
-            top: -25px;
-            left: 50%;
-            width: 12px;
-            height: 12px;
-            background: var(--secondary);
-            border-right: 2px solid var(--border-color);
-            border-bottom: 2px solid var(--border-color);
-            pointer-events: none;
-            z-index: 11;
-            animation: bounceTooltipArrow 2s ease-in-out infinite;
-        }
-
-        @keyframes nodePulse {
-            0%, 100% { box-shadow: 0 8px 0 #0a6d62, 0 0 20px rgba(31, 194, 176,0.4), inset 0 4px 5px rgba(255,255,255,0.3); }
-            50% { box-shadow: 0 8px 0 #0a6d62, 0 0 40px rgba(31, 194, 176,0.7), inset 0 4px 5px rgba(255,255,255,0.3); }
-        }
-        @keyframes bounceTooltipText {
-            0%, 100% { transform: translateX(-50%) translateY(0); }
-            50% { transform: translateX(-50%) translateY(-5px); }
-        }
-        @keyframes bounceTooltipArrow {
-            0%, 100% { transform: translateX(-50%) translateY(0) rotate(45deg); }
-            50% { transform: translateX(-50%) translateY(-5px) rotate(45deg); }
-        }
-
-        /* Locked node */
-        .node.locked {
-            filter: grayscale(1);
-            opacity: 0.6;
-            cursor: not-allowed;
-            background: var(--bg-card);
-            border-color: var(--border-color);
-            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
-        }
-        .node.locked .node-icon { color: var(--text-muted); opacity: 0.7; }
-        .node.locked:hover { transform: none; }
-        .node.locked:active { transform: translateY(6px); }
-
-        /* Checkpoint (Trophy) node */
-        .node.checkpoint {
-            width: 95px;
-            height: 95px;
-            border-radius: 28px;
-        }
-        .node.checkpoint.completed {
-            background: linear-gradient(145deg, var(--gold), #d97706);
-            border: none;
-            box-shadow: 0 8px 0 #b45309, 0 15px 30px rgba(251,191,36,0.3), inset 0 4px 5px rgba(255,255,255,0.4);
-        }
-        .node.checkpoint.completed:active {
-            transform: translateY(8px);
-        }
-        .node.checkpoint.locked {
-            border-radius: 28px;
-        }
-
-        /* Crown badge */
-        .node-crown {
-            position: absolute;
-            top: -14px;
-            right: -8px;
-            font-size: 1.1rem;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-        }
-
-        /* === Unit Section & Sticky Header === */
-        .unit-section {
-            position: relative;
-            z-index: 10;
-        }
-        .unit-sticky-wrapper {
-            position: sticky;
-            top: 0px; /* Offset for top-nav height */
-            z-index: 50;
-            background: var(--bg-main);
-            padding: 20px 0 0;
-            margin-bottom: 20px;
-        }
-        .section-divider {
-            max-width: 700px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-        .unit-banner.secondary {
-            background: linear-gradient(135deg, #2b5fc4, #1fc2b0);
-        }
-        .unit-banner.gold {
-            background: linear-gradient(135deg, #f59e0b, #ef4444);
-        }
-
-        /* === Right Progression Cards === */
-        .panel-stats {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            justify-content: space-evenly;
-            margin-bottom: 10px;
-        }
-        .progression-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-        .progression-card h3 {
-            font-family: var(--font-heading);
-            font-size: 1.15rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .progress-bar-wrap {
-            height: 16px;
-            background: var(--bg-secondary);
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-        .progress-bar {
-            height: 100%;
-            background: var(--warning);
-            border-radius: 20px;
-        }
-        .progression-card p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 600;
-            line-height: 1.4;
-        }
-        .btn-outline {
-            background: transparent;
-            border: 2px solid var(--border-color);
-            color: var(--text-main);
-            padding: 12px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-family: var(--font-body);
-            cursor: pointer;
-            transition: all 0.2s;
-            margin-top: 5px;
-        }
-        .btn-outline:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: var(--primary-light);
-        }
-
-        /* === Mobile Bottom Nav === */
-        .bottom-nav {
-            display: none; /* hidden on desktop */
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--bg-nav);
-            backdrop-filter: var(--glass-blur);
-            border-top: 1px solid var(--border-color);
-            z-index: 100;
-            padding: 8px 0 12px;
-        }
-        .bottom-nav-inner {
-            max-width: 700px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 8px;
-        }
-        .nav-tab {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            text-decoration: none;
-            color: var(--text-muted);
-            font-size: 0.7rem;
-            font-weight: 600;
-            transition: color 0.2s;
-            padding: 4px 2px;
-            flex: 1;
-            text-align: center;
-            border-radius: 12px;
-        }
-        .nav-tab i { font-size: 1.4rem; margin-bottom: 2px; }
-        .nav-tab.active { color: var(--primary); }
-        .nav-tab.active i {
-            background: var(--primary-light);
-            padding: 6px 12px;
-            border-radius: 12px;
-        }
-        .nav-tab:hover { color: var(--primary); }
-
-        /* === Lesson Popup === */
-        .lesson-popup-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(6px);
-            z-index: 200;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .lesson-popup-overlay.active { display: flex; }
-
-        .lesson-popup {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 24px 24px 24px 24px;
-            width: 100%;
-            max-width: 420px;
-            padding: 35px 30px 30px;
-            text-align: center;
-            animation: popupSlideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);
-            margin-bottom: 60px;
-        }
-        @keyframes popupSlideUp {
-            from { transform: translateY(50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .popup-icon {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            margin: 0 auto 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-        }
-        .popup-icon.green { background: rgba(16,185,129,0.15); color: var(--success); }
-        .popup-icon.blue { background: var(--primary-light); color: var(--primary); }
-        .popup-icon.pink { background: rgba(31, 194, 176,0.15); color: var(--secondary); }
-        .popup-icon.gold { background: rgba(251,191,36,0.15); color: var(--gold); }
-        .popup-icon.gray { background: rgba(148,163,184,0.1); color: var(--text-muted); }
-
-        .popup-title {
-            font-family: var(--font-heading);
-            font-size: 1.3rem;
-            font-weight: 800;
-            margin-bottom: 6px;
-        }
-        .popup-desc {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-        }
-        .popup-xp {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 16px;
-            border-radius: 20px;
-            background: var(--primary-light);
-            color: var(--primary);
-            font-weight: 700;
-            font-size: 0.85rem;
-            margin-bottom: 20px;
-        }
-
-        .popup-btn {
-            display: block;
-            width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 16px;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .popup-btn.primary {
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 5px 0 #2b5fc4;
-        }
-        .popup-btn.primary:active {
-            box-shadow: 0 2px 0 #2b5fc4;
-            transform: translateY(3px);
-        }
-        .popup-btn.secondary {
-            background: var(--secondary);
-            color: white;
-            box-shadow: 0 5px 0 #0b8577;
-        }
-        .popup-btn.secondary:active {
-            box-shadow: 0 2px 0 #0b8577;
-            transform: translateY(3px);
-        }
-        .popup-btn.success {
-            background: var(--success);
-            color: white;
-            box-shadow: 0 5px 0 var(--success-dark);
-        }
-        .popup-btn.success:active {
-            box-shadow: 0 2px 0 var(--success-dark);
-            transform: translateY(3px);
-        }
-        .popup-btn.locked {
-            background: var(--bg-card);
-            color: var(--text-muted);
-            border: 1px solid var(--border-color);
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-
-        /* === Responsive === */
-        @media (max-width: 992px) {
-            .app-layout { flex-direction: column; }
-            .sidebar { display: none; }
-            .right-panel { display: none; }
-            .main-content { border-right: none; max-width: 100%; }
-            .mobile-top-bar { display: flex; }
-            .bottom-nav { display: block; }
-        }
-        @media (max-width: 480px) {
-            .unit-banner { padding: 22px 20px; flex-direction: column; gap: 12px; text-align: center; }
-            .unit-banner-icon { display: none; }
-            .node { width: 68px; height: 68px; }
-            .node.checkpoint { width: 78px; height: 78px; }
-            .node-icon { font-size: 1.5rem; }
-            .top-stats { gap: 10px; }
-            .stat-item { font-size: 0.85rem; gap: 4px; }
-            .stat-item i { font-size: 1rem; }
-            .mobile-logo { font-size: 1.2rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/learn.css' %}">
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
+    <div class="learn-bg" aria-hidden="true"></div>
 
     <!-- App Layout -->
     <div class="app-layout">
@@ -790,11 +41,11 @@
         <!-- Left Sidebar Navigation -->
         <aside class="sidebar">
             <a href="{% url 'path' %}" class="sidebar-logo">
-                <img src="{% static 'img/logo.png' %}" alt="logo" style="width: 35px;"> Remu
+                <img src="{% static 'img/logo.png' %}" alt=""> Remu
             </a>
             <div class="sidebar-menu">
                 <a href="{% url 'path' %}" class="{% if request.resolver_match.url_name == 'path' %}active{% endif %}">
-                    <i class="fa-solid fa-house"></i> O'rganish
+                    <i class="fa-solid fa-house"></i> Örganiş
                 </a>
                 <a href="{% url 'translator' %}" class="{% if request.resolver_match.url_name == 'translator' %}active{% endif %}">
                     <i class="fa-solid fa-hands-asl-interpreting"></i> Tarjimon
@@ -803,14 +54,14 @@
                     <i class="fa-solid fa-hand-sparkles"></i> Alifbo
                 </a>
                 <a href="{% url 'dictionary' %}" class="{% if request.resolver_match.url_name == 'dictionary' %}active{% endif %}">
-                    <i class="fa-solid fa-book"></i> Lug'at
+                    <i class="fa-solid fa-book"></i> Luğat
                 </a>
                 <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
                     <i class="fa-solid fa-user"></i> Profil
                 </a>
                 <div class="more-menu-wrapper">
                     <a href="#">
-                        <i class="fa-solid fa-ellipsis"></i> Ko'proq
+                        <i class="fa-solid fa-ellipsis"></i> Köproq
                     </a>
                     <div class="more-dropdown">
                         <a href="#"><i class="fa-solid fa-graduation-cap"></i> Remu Academy</a>
@@ -818,18 +69,21 @@
                         <div class="dropdown-divider"></div>
                         <a href="{% url 'settings' %}"><i class="fa-solid fa-gear"></i> Sozlamalar</a>
                         <a href="{% url 'contact' %}"><i class="fa-solid fa-circle-question"></i> Yordam</a>
-                        <a href="{% url 'logout' %}" class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Chiqish</a>
+                        <a href="{% url 'logout' %}" class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Çiqiş</a>
                     </div>
                 </div>
             </div>
-            <div style="flex-grow: 1;"></div>
+            <div class="sidebar-foot">
+                <span>Mavzu</span>
+                <button class="theme-toggle" type="button" onclick="toggleLearnTheme()" aria-label="Mavzuni özgartiriş"><i class="fa-solid fa-sun"></i></button>
+            </div>
         </aside>
 
         <!-- Main Content (Path) -->
         <main class="main-content">
             <!-- Mobile Top Bar -->
             <nav class="mobile-top-bar">
-                <a href="#" class="mobile-logo">Remu</a>
+                <a href="{% url 'path' %}" class="mobile-logo"><img src="{% static 'img/logo.png' %}" alt=""> <span>Remu</span></a>
                 <div class="top-stats">
                     <div class="stat-item stat-fire"><i class="fa-solid fa-fire"></i> <span id="streakCountMobile">{{ streak_count|default:'0' }}</span></div>
                     <div class="stat-item stat-bolt"><i class="fa-solid fa-bolt"></i> <span id="gemCountMobile">0</span></div>
@@ -847,7 +101,7 @@
             <div class="bottom-nav-inner">
                 <a href="{% url 'path' %}" class="nav-tab {% if request.resolver_match.url_name == 'path' %}active{% endif %}">
                     <i class="fa-solid fa-house"></i>
-                    <span>O'rganish</span>
+                    <span>Örganiş</span>
                 </a>
                 <a href="{% url 'translator' %}" class="nav-tab {% if request.resolver_match.url_name == 'translator' %}active{% endif %}">
                     <i class="fa-solid fa-hands-asl-interpreting"></i>
@@ -859,7 +113,7 @@
                 </a>
                 <a href="{% url 'dictionary' %}" class="nav-tab {% if request.resolver_match.url_name == 'dictionary' %}active{% endif %}">
                     <i class="fa-solid fa-book"></i>
-                    <span>Lug'at</span>
+                    <span>Luğat</span>
                 </a>
                 <a href="{% url 'profile' %}" class="nav-tab {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
                     <i class="fa-solid fa-user"></i>

@@ -11,28 +11,12 @@ from apps.learn.models import Letter, Word
 
 from .utils import normalize_uz
 
-DIGRAPHS = ("o'", "g'", "sh", "ch", "ng")
-TOKEN_RE = re.compile(r"[a-z']+|\d+")
-
-
-def _letter_key(chunk):
-    # "o'" → "O'", "sh" → "Sh", "a" → "A"
-    return chunk[0].upper() + chunk[1:]
+TOKEN_RE = re.compile(r"[a-zöğşç']+|\d+")
 
 
 def split_letters(word):
-    letters, i = [], 0
-    while i < len(word):
-        pair = word[i:i + 2]
-        if pair in DIGRAPHS:
-            letters.append(_letter_key(pair))
-            i += 2
-            continue
-        ch = word[i]
-        if ch.isalpha():
-            letters.append(ch.upper())
-        i += 1
-    return letters
+    """One sign per letter; the tutuq belgisi (') has no sign."""
+    return [char.upper() for char in word if char.isalpha()]
 
 
 def translate(text):

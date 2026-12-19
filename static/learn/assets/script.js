@@ -22,7 +22,7 @@ function loadQuestion() {
         optionsDiv.appendChild(btn);
     });
 
-    // Progress bar yangilash
+    // Progress bar yangilaş
     const progressPerc = ((currentStep) / questions.length) * 100;
     document.getElementById('progress').style.width = `${progressPerc}%`;
 }
@@ -34,11 +34,11 @@ function checkAnswer(selected, btn) {
     if (selected === correct) {
         btn.classList.add('correct');
         feedback.style.backgroundColor = "#d7ffb8";
-        document.getElementById('feedback-title').innerText = "Ajoyib! To'g'ri topdingiz.";
+        document.getElementById('feedback-title').innerText = "Ajoyib! Töğri topdingiz.";
     } else {
         btn.classList.add('wrong');
         feedback.style.backgroundColor = "#ffdfe0";
-        document.getElementById('feedback-title').innerText = `Xato. To'g'ri javob: ${correct}`;
+        document.getElementById('feedback-title').innerText = `Xato. Töğri javob: ${correct}`;
     }
     
     feedback.classList.remove('hidden');
@@ -59,5 +59,5 @@ document.getElementById('next-btn').onclick = () => {
     }
 };
 
-// Birinchi savolni yuklash
+// Birinçi savolni yuklaş
 loadQuestion();

@@ -1,0 +1,56 @@
+{% load static %}
+{# Text to sign studio, shared by the home page and /learn/translator/. Styles: css/translator.css #}
+<div id="mode-text-to-sl" class="tx mode-section active">
+    <!-- Compose -->
+    <section class="tx-compose" aria-label="Matn kiritiş">
+        <header class="tx-bar">
+            <span class="tx-lang"><i class="fa-solid fa-keyboard"></i> Özbekça matn</span>
+            <button id="clear-btn" class="tx-icon-btn" type="button" title="Tozalaş" aria-label="Tozalaş">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </header>
+
+        <textarea id="matn-kiritish" class="tx-input" maxlength="500" aria-label="Tarjima qilinadigan matn"
+                  placeholder="Nimani imo-işorada körsatamiz?"></textarea>
+
+        <div class="tx-examples" aria-label="Misollar">
+            <span>Sinab köring:</span>
+            <button type="button" data-tx-example="Salom">Salom</button>
+            <button type="button" data-tx-example="Rahmat">Rahmat</button>
+            <button type="button" data-tx-example="Yaxşimisiz">Yaxşimisiz</button>
+            <button type="button" data-tx-example="Döstim">Döstim</button>
+        </div>
+
+        <footer class="tx-tools">
+            <button id="nutq-kiritish" class="tx-tool btn-mic" type="button" title="Mikrofon orqali gapiriş">
+                <i class="fa-solid fa-microphone"></i> <span>Gapiriş</span>
+            </button>
+            <button id="tarjima-qilish" class="btn-primary tx-submit" type="button" title="Ctrl + Enter">
+                Tarjima qiliş <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </footer>
+    </section>
+
+    <!-- Stage -->
+    <section class="tx-stage" aria-label="Imo-işora">
+        <div class="tx-screen">
+            <div class="tx-empty" id="video-placeholder">
+                <div class="tx-empty-hands" aria-hidden="true">
+                    <img src="{% static 'img/hero/a.webp' %}" alt="">
+                    <img src="{% static 'img/hero/l.webp' %}" alt="">
+                    <img src="{% static 'img/hero/o.webp' %}" alt="">
+                </div>
+                <p>Matn yozing, işoralar şu yerda jonlanadi</p>
+            </div>
+            <video id="sl-video" style="display: none;" playsinline></video>
+            <div id="sl-image-sequence" class="tx-sequence" style="display: none;">
+                <img id="current-sl-image" alt="">
+            </div>
+            <div class="tx-loading" id="loading-overlay" style="display: none;">
+                <div class="tx-dots"><span></span><span></span><span></span></div>
+                <p>Tarjima qilinmoqda...</p>
+            </div>
+        </div>
+
+    </section>
+</div>

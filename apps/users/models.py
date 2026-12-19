@@ -6,23 +6,23 @@ from datetime import timedelta
 
 class UserProfile(models.Model):
     PURPOSE_CHOICES = [
-        ('deaf_family', "Oilamda eshitish qobiliyati cheklangan shaxs bor"),
-        ('professional', "Kasbiy maqsadda (tarjimon, o'qituvchi va h.k.)"),
-        ('curiosity', "Qiziqish va shaxsiy rivojlanish uchun"),
-        ('student', "O'quv jarayonida talab qilinadi"),
-        ('community', "Jamiyatda yordam berish uchun"),
+        ('deaf_family', "Oilamda eşitiş qobiliyati çeklangan şaxs bor"),
+        ('professional', "Kasbiy maqsadda (tarjimon, öqituvçi va h.k.)"),
+        ('curiosity', "Qiziqiş va şaxsiy rivojlaniş uçun"),
+        ('student', "Öquv jarayonida talab qilinadi"),
+        ('community', "Jamiyatda yordam beriş uçun"),
     ]
 
     LEVEL_CHOICES = [
-        ('beginner', "Hech narsa bilmayman — noldan boshlayman"),
-        ('basic', "Bir nechta so'z va harflarni bilaman"),
-        ('intermediate', "Oddiy gaplarni tushunaman va ishlataman"),
+        ('beginner', "Heç narsa bilmayman — noldan boşlayman"),
+        ('basic', "Bir neçta söz va harflarni bilaman"),
+        ('intermediate', "Oddiy gaplarni tuşunaman va işlataman"),
     ]
 
     GOAL_CHOICES = [
-        ('casual', "Kuniga 5 daqiqa — bo'sh vaqtimda"),
+        ('casual', "Kuniga 5 daqiqa — böş vaqtimda"),
         ('regular', "Kuniga 15 daqiqa — muntazam"),
-        ('serious', "Kuniga 30+ daqiqa — jiddiy o'rganaman"),
+        ('serious', "Kuniga 30+ daqiqa — jiddiy örganaman"),
     ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')

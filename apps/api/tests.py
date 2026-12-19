@@ -26,8 +26,8 @@ class ApiTestCase(APITestCase):
 
 class SeedContentTests(ApiTestCase):
     def test_content_is_seeded(self):
-        self.assertEqual(Letter.objects.count(), 29)
-        self.assertEqual(Lesson.objects.count(), 18)
+        self.assertEqual(Letter.objects.count(), 28)
+        self.assertEqual(Lesson.objects.count(), 17)
         self.assertTrue(Word.objects.exclude(video='').exists())
 
 
@@ -113,7 +113,7 @@ class ProfileTests(ApiTestCase):
 class ContentTests(ApiTestCase):
     def test_alphabet(self):
         data = self.client.get('/api/v1/alphabet/').json()
-        self.assertEqual(len(data), 29)
+        self.assertEqual(len(data), 28)
         self.assertEqual(data[0]['letter'], 'A')
         self.assertTrue(data[0]['image'].startswith('http://testserver/static/'))
         vowels = self.client.get('/api/v1/alphabet/?type=vowel').json()
@@ -125,7 +125,7 @@ class ContentTests(ApiTestCase):
         words = self.client.get('/api/v1/dictionary/words/?topic=raqamlar').json()
         self.assertEqual(len(words), 19)
         found = self.client.get('/api/v1/dictionary/words/', {'search': 'to‘rt'}).json()
-        self.assertEqual([w['word'] for w in found], ["To'rt"])
+        self.assertEqual([w['word'] for w in found], ["Tört"])
         self.assertIsNotNone(found[0]['video'])
         detail = self.client.get(f"/api/v1/dictionary/words/{found[0]['id']}/").json()
         self.assertEqual(detail['topic'], 'raqamlar')
@@ -134,7 +134,7 @@ class ContentTests(ApiTestCase):
 class CourseTests(ApiTestCase):
     def test_anonymous_course(self):
         data = self.client.get('/api/v1/course/').json()
-        self.assertEqual(data['total_lessons'], 18)
+        self.assertEqual(data['total_lessons'], 17)
         self.assertEqual(data['current_lesson'], '1')
         lessons = data['units'][0]['lessons']
         self.assertEqual([l['status'] for l in lessons[:3]], ['current', 'locked', 'locked'])
@@ -201,14 +201,14 @@ class TranslateTests(ApiTestCase):
         segs = res.json()['segments']
         self.assertEqual(segs[0]['type'], 'word')
         self.assertEqual(segs[0]['text'], 'Sarimsoq piyoz')
-        self.assertEqual(segs[1]['text'], 'Uch')
+        self.assertEqual(segs[1]['text'], 'Uç')
         self.assertEqual(segs[2]['type'], 'letters')
-        self.assertEqual([l['letter'] for l in segs[2]['letters']], ['Sh', 'A', 'F', 'T', 'O', 'L', 'I'])
+        self.assertEqual([l['letter'] for l in segs[2]['letters']], ['Ş', 'A', 'F', 'T', 'O', 'L', 'I'])
 
     def test_uzbek_apostrophes(self):
         segs = self.client.post('/api/v1/translate/', {'text': "go‘zal g'alaba"}, format='json').json()['segments']
-        self.assertEqual([l['letter'] for l in segs[0]['letters']], ['G', "O'", 'Z', 'A', 'L'])
-        self.assertEqual([l['letter'] for l in segs[1]['letters']], ["G'", 'A', 'L', 'A', 'B', 'A'])
+        self.assertEqual([l['letter'] for l in segs[0]['letters']], ['G', 'Ö', 'Z', 'A', 'L'])
+        self.assertEqual([l['letter'] for l in segs[1]['letters']], ['Ğ', 'A', 'L', 'A', 'B', 'A'])
 
     def test_empty_text(self):
         self.assertEqual(self.client.post('/api/v1/translate/', {'text': ''}, format='json').status_code, 400)
@@ -336,7 +336,7 @@ class SocialLoginTests(ApiTestCase):
         self.auth('other@example.com')
         res = self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json')
         self.assertEqual(res.status_code, 400)
-        self.assertIn('boshqa foydalanuvchiga', res.json()['detail'])
+        self.assertIn('boşqa foydalanuvçiga', res.json()['detail'])
 
     def test_passwordless_user_rules(self):
         tokens = self.client.post('/api/v1/auth/telegram/', telegram_payload(), format='json').json()['tokens']
@@ -376,8 +376,8 @@ class WebSocialLoginTests(SocialLoginTests.__mro__[1]):
     def test_buttons_rendered(self):
         html = self.client.get('/user/login/').content.decode()
         self.assertIn('accounts.google.com/gsi/client', html)
-        self.assertIn('Telegram orqali kirish', html)
-        self.assertIn("Telegram orqali ro'yxatdan o'tish", self.client.get('/user/signup/').content.decode())
+        self.assertIn('Telegram orqali kiriş', html)
+        self.assertIn("Telegram orqali röyxatdan ötiş", self.client.get('/user/signup/').content.decode())
 
     def test_google_web_login_new_user_goes_to_welcome(self):
         res = self.post_json('/user/auth/google/', {'credential': google_token()})

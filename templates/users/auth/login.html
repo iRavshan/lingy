@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tizimga kirish - Remu Academy</title>
+    <title>Tizimga kiriş - Remu Academy</title>
     
     <meta name="theme-color" content="#0a1120">
     <meta name="mobile-web-app-capable" content="yes">
@@ -268,8 +268,8 @@
     <!-- Main Auth Card -->
     <div class="auth-container">
         <div class="auth-header">
-            <h1>Xush kelibsiz! 👋</h1>
-            <p>O'zbek imo-ishora tilini o'rganishni davom ettiring</p>
+            <h1>Xuş kelibsiz! 👋</h1>
+            <p>Özbek imo-işora tilini örganişni davom ettiring</p>
         </div>
 
         {% if messages %}
@@ -287,8 +287,8 @@
             {% csrf_token %}
             {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
             <div class="input-group">
-                <label>Elektron pochta</label>
-                <input type="email" name="email" class="input-field" placeholder="Pochta manzilingiz" value="{{ email|default:'' }}" autocomplete="email" required>
+                <label>Elektron poçta</label>
+                <input type="email" name="email" class="input-field" placeholder="Poçta manzilingiz" value="{{ email|default:'' }}" autocomplete="email" required>
                 <i class="fa-solid fa-envelope input-icon"></i>
             </div>
             
@@ -304,13 +304,13 @@
                 <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light" data-callback="onTurnstileSuccess"></div>
             </div>
 
-            <button type="submit" class="btn-submit" id="submitBtn" disabled style="opacity: 0.5; cursor: not-allowed;">Tizimga kirish</button>
+            <button type="submit" class="btn-submit" id="submitBtn" disabled style="opacity: 0.5; cursor: not-allowed;">Tizimga kiriş</button>
         </form>
 
         {% include 'users/auth/_social.html' with mode='signin' %}
 
         <div class="auth-footer">
-            Akkauntingiz yo'qmi? <a href="{% url 'signup' %}">Ro'yxatdan o'tish</a>
+            Akkauntingiz yöqmi? <a href="{% url 'signup' %}">Röyxatdan ötiş</a>
         </div>
     </div>
 

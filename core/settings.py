@@ -20,7 +20,7 @@ DEBUG = env_bool('DEBUG', True)
 SECRET_KEY = os.environ.get('SECRET_KEY')
 if not SECRET_KEY:
     if not DEBUG:
-        raise RuntimeError("SECRET_KEY muhit o'zgaruvchisi production rejimida majburiy.")
+        raise RuntimeError("SECRET_KEY muhit özgaruvçisi production rejimida majburiy.")
     SECRET_KEY = 'django-insecure-dev-only-key'
 
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1,remu.uz,www.remu.uz')
@@ -211,10 +211,10 @@ TELEGRAM_BOT_ID = TELEGRAM_BOT_TOKEN.split(':', 1)[0] if ':' in TELEGRAM_BOT_TOK
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Remu API',
     'DESCRIPTION': (
-        "Remu mobil ilovasi uchun REST API.\n\n"
+        "Remu mobil ilovasi uçun REST API.\n\n"
         "Avtorizatsiya: `POST /api/v1/auth/login/` dan olingan access tokenni "
         "`Authorization: Bearer <token>` sarlavhasida yuboring. Access token 30 daqiqa, "
-        "refresh token 30 kun amal qiladi — muddati tugaganda `auth/token/refresh/` ni chaqiring."
+        "refresh token 30 kun amal qiladi — muddati tugaganda `auth/token/refresh/` ni çaqiring."
     ),
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,

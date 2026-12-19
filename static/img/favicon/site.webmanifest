@@ -1,7 +1,7 @@
 {
-  "name": "Remu — O'zbek Imo-ishora Tili",
+  "name": "Remu — Özbek imo-işora tili",
   "short_name": "Remu",
-  "description": "O'zbek imo-ishora tilini o'rganing, tarjima qiling va sertifikat oling. Daktil alifbosi, video lug'at va interaktiv mashqlar.",
+  "description": "Özbek imo-işora tilini örganing, tarjima qiling va sertifikat oling. Daktil alifbosi, video luğat va interaktiv maşqlar.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -37,7 +37,7 @@
       "name": "Tarjimon",
       "short_name": "Tarjimon",
       "url": "/",
-      "description": "Matn va nutqni imo-ishora tiliga tarjima qiling",
+      "description": "Matn va nutqni imo-işora tiliga tarjima qiling",
       "icons": [
         {
           "src": "/static/img/favicon/android-chrome-192x192.png",
@@ -49,7 +49,7 @@
       "name": "Alifbo",
       "short_name": "Alifbo",
       "url": "/learn/alphabet/",
-      "description": "Daktil alifbosini o'rganing",
+      "description": "Daktil alifbosini örganing",
       "icons": [
         {
           "src": "/static/img/favicon/android-chrome-192x192.png",
@@ -58,10 +58,10 @@
       ]
     },
     {
-      "name": "O'rganish",
-      "short_name": "O'rganish",
+      "name": "Örganiş",
+      "short_name": "Örganiş",
       "url": "/learn/",
-      "description": "Interaktiv o'quv yo'li",
+      "description": "Interaktiv öquv yöli",
       "icons": [
         {
           "src": "/static/img/favicon/android-chrome-192x192.png",
