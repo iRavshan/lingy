@@ -236,4 +236,16 @@ def settings_view(request):
 
 @login_required
 def profile_view(request):
-    return render(request, 'users/profile.html')
+    from apps.learn.models import Lesson, LessonCompletion
+
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    completions = LessonCompletion.objects.filter(user=request.user)
+    total = Lesson.objects.count()
+    done = completions.count()
+    return render(request, 'users/profile.html', {
+        'profile': profile,
+        'lessons_done': done,
+        'lessons_total': total,
+        'first_completion': completions.order_by('completed_at').first(),
+        'course_finished': total > 0 and done >= total,
+    })

@@ -1,5 +1,6 @@
 """Learning-path rules: lesson order, locking, XP and question generation."""
 import random
+from datetime import timedelta
 
 from django.utils import timezone
 
@@ -8,6 +9,7 @@ from apps.learn.models import Lesson, LessonCompletion, Letter
 # Lessons per day for each daily goal chosen at onboarding
 DAILY_TARGET = {'casual': 1, 'regular': 3, 'serious': 5}
 DEFAULT_DAILY_TARGET = 3
+DAILY_BONUS_XP = 20  # once a day, when the target is reached
 OPTIONS_PER_QUESTION = 4
 
 
@@ -53,6 +55,53 @@ def daily_progress(user, profile):
     done_today = LessonCompletion.objects.filter(user=user, updated_at__date=today).count()
     target = DAILY_TARGET.get(profile.daily_goal, DEFAULT_DAILY_TARGET)
     return {'target': target, 'done': done_today, 'completed': done_today >= target}
+
+
+def award_daily_bonus(user, profile):
+    """Give the daily-task XP if it has just been earned. `profile` must be locked for update."""
+    today = timezone.localdate()
+    if profile.daily_bonus_date == today or not daily_progress(user, profile)['completed']:
+        return 0
+    profile.daily_bonus_date = today
+    profile.total_xp += DAILY_BONUS_XP
+    profile.save(update_fields=['daily_bonus_date', 'total_xp'])
+    return DAILY_BONUS_XP
+
+
+def import_progress(user, profile, keys, today_keys, client_xp):
+    """
+    Move the progress a guest collected in the browser to the account.
+
+    Lessons the account already has are skipped, so XP is never counted twice. XP comes
+    from the lessons themselves, but not more than the browser had (exams passed with
+    mistakes give less). `profile` must be locked for update.
+    """
+    had_progress = LessonCompletion.objects.filter(user=user).exists()
+    xp_left, gained, created_any = client_xp, 0, False
+    yesterday = timezone.now() - timedelta(days=1)
+    for lesson in ordered_lessons():
+        if lesson.key not in keys:
+            continue
+        xp = min(lesson.xp, xp_left)
+        completion, created = LessonCompletion.objects.get_or_create(
+            user=user, lesson=lesson, defaults={'xp_earned': xp},
+        )
+        if created:
+            created_any = True
+            xp_left -= xp
+            gained += xp
+            if lesson.key not in today_keys:
+                # The real date is unknown; it must not count for today's task
+                LessonCompletion.objects.filter(pk=completion.pk).update(completed_at=yesterday, updated_at=yesterday)
+        elif lesson.key in today_keys:
+            completion.save(update_fields=['updated_at'])
+    if created_any and not had_progress and '15' in keys:
+        # The former "Ng" lesson no longer exists, its XP stays
+        gained += min(10, xp_left)
+    if gained:
+        profile.total_xp += gained
+        profile.save(update_fields=['total_xp'])
+    award_daily_bonus(user, profile)
 
 
 def build_questions(lesson):

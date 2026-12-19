@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from .models import StreakLog
 
-DAY_NAMES = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
+DAY_NAMES = ['Du', 'Se', 'Ç', 'Pa', 'Ju', 'Ş', 'Ya']
 MAX_FREEZES = 3
 
 

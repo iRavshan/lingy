@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="{% static 'learn/assets/theme.js' %}"></script>
     <script src="{% static 'js/uz.js' %}"></script>
+    {% include 'partials/progress.html' %}
 
     <link rel="stylesheet" href="{% static 'css/learn.css' %}">
     {% block extra_head %}{% endblock %}
@@ -137,7 +138,7 @@
     <script>
         // Show saved XP in the header on every learning page
         (function () {
-            var xp = parseInt(localStorage.getItem('uzsl_total_xp') || '0', 10) || 0;
+            var xp = Progress.xp();
             var m = document.getElementById('gemCountMobile');
             if (m) m.textContent = xp;
             var d = document.getElementById('gemCountDesktop');

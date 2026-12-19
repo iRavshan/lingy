@@ -1,5 +1,5 @@
 // Remu Service Worker v2.0
-const CACHE_NAME = 'remu-v4';
+const CACHE_NAME = 'remu-v6';
 const OFFLINE_URL = '/';
 
 // Assets to pre-cache on install
@@ -11,6 +11,7 @@ const PRECACHE_ASSETS = [
   '/static/css/lesson.css',
   '/static/css/translator.css',
   '/static/js/uz.js',
+  '/static/js/progress.js',
   '/static/js/script.js',
   '/static/img/logo.png',
   '/static/img/favicon/android-chrome-192x192.png',

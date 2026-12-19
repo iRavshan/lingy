@@ -349,6 +349,13 @@ class LessonCompleteSerializer(serializers.Serializer):
         return attrs
 
 
+class ProgressImportSerializer(serializers.Serializer):
+    completed_lessons = serializers.ListField(child=serializers.CharField(max_length=20), max_length=200)
+    today = serializers.ListField(child=serializers.CharField(max_length=20), max_length=200, required=False,
+                                  default=list, help_text="Şulardan bugun tugatilganlari")
+    total_xp = serializers.IntegerField(min_value=0, help_text="Qurilmadagi XP; bundan ortiq XP berilmaydi")
+
+
 class DailySerializer(serializers.Serializer):
     target = serializers.IntegerField()
     done = serializers.IntegerField()
@@ -360,6 +367,7 @@ class LessonResultSerializer(serializers.Serializer):
     passed = serializers.BooleanField()
     first_completion = serializers.BooleanField()
     xp_earned = serializers.IntegerField()
+    daily_bonus = serializers.IntegerField(help_text="Kunlik vazifa hozir bajarilgan bölsa — qöşimça XP")
     total_xp = serializers.IntegerField()
     score = serializers.IntegerField(help_text="Foizda")
     next_lesson = serializers.CharField(allow_null=True)

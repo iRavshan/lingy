@@ -46,8 +46,7 @@ const units = [
 ];
 
 // Process completed lessons from localStorage
-const completedLessons = JSON.parse(localStorage.getItem('uzsl_completed_lessons') || '[]');
-const savedXp = localStorage.getItem('uzsl_total_xp');
+const completedLessons = Progress.completed();
 let currentFound = false;
 
 units.forEach(unit => {
@@ -74,14 +73,6 @@ units.forEach(unit => {
 });
 
 window.addEventListener('DOMContentLoaded', () => {
-    // Top Bar XP
-    if (savedXp) {
-        const xpD = document.getElementById('gemCountDesktop');
-        if (xpD) xpD.innerHTML = savedXp + ' XP';
-        const xpM = document.getElementById('gemCountMobile');
-        if (xpM) xpM.textContent = savedXp;
-    }
-    
     // Sidebar Progression Card
     const barWrap = document.querySelector('.progression-card .progress-bar');
     if (barWrap) {
@@ -101,7 +92,18 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
+
+    // Daily task card
+    const { done, target } = Progress.daily();
+    document.getElementById('dailyBar').style.width = Math.min(done / target * 100, 100) + '%';
+    document.getElementById('dailyCount').textContent = `${Math.min(done, target)} / ${target} ta`;
+    document.getElementById('dailyText').textContent = done >= target
+        ? 'Bugungi vazifa bajarildi!' : `Bugun kamida ${target} ta darsni yakunlang`;
+    if (done >= target) document.getElementById('dailyXp').innerHTML = '<i class="fa-solid fa-check"></i> +20 XP';
 });
+
+// The browser's Back button may restore this page as it was before the lesson
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
 // Zigzag pattern
 const zigzag = ['center', 'right', 'center', 'left', 'center', 'right'];
@@ -323,13 +325,13 @@ renderPath();
     <!-- Daily Challenge Card -->
     <div class="progression-card is-daily">
         <h3><i class="fa-solid fa-calendar-check"></i> Kunlik vazifa</h3>
-        <p>Bugun kamida 3 ta darsni yakunlang</p>
+        <p id="dailyText">Bugun kamida 3 ta darsni yakunlang</p>
         <div class="progress-bar-wrap">
-            <div class="progress-bar" style="width: 33%;"></div>
+            <div class="progress-bar" id="dailyBar" style="width: 0;"></div>
         </div>
         <div class="progress-meta">
-            <span>1 / 3 ta</span>
-            <span>+20 XP</span>
+            <span id="dailyCount">0 / 3 ta</span>
+            <span id="dailyXp">+20 XP</span>
         </div>
     </div>
 </aside>

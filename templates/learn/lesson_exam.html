@@ -71,6 +71,7 @@
     </div>
 
     <script src="{% static 'js/uz.js' %}"></script>
+    {% include 'partials/progress.html' %}
     <script>
     // Set initial theme before rendering
     const savedTheme = localStorage.getItem('uzsl_theme') || 'dark';
@@ -253,21 +254,18 @@
             else if (hearts === 1) finalXpReward = 30;
         }
 
-        let completed = JSON.parse(localStorage.getItem('uzsl_completed_lessons') || '[]');
-        if (!completed.includes(passId)) {
-            completed.push(passId);
-            localStorage.setItem('uzsl_completed_lessons', JSON.stringify(completed));
-            let curXp = parseInt(localStorage.getItem('uzsl_total_xp') || '0');
-            localStorage.setItem('uzsl_total_xp', curXp + finalXpReward);
-        }
+        const mistakes = 3 - hearts;
+        const saved = Progress.finish(passId, finalXpReward, {
+            correct: questions.length - mistakes, total: questions.length, mistakes,
+        });
 
-        document.getElementById('finishXp').textContent = `+${finalXpReward} XP`;
-
-        setTimeout(() => {
+        // The finish screen leads to the path, so the result has to be saved first
+        Promise.all([saved, new Promise(r => setTimeout(r, 500))]).then(([text]) => {
+            document.getElementById('finishXp').textContent = text;
             document.getElementById('screenLesson').classList.remove('active');
             document.getElementById('screenFinish').classList.add('active');
             createConfetti();
-        }, 500);
+        });
     }
 
     function failLesson() {

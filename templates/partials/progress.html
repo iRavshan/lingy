@@ -1,0 +1,2 @@
+{% load static %}{% if request.user.is_authenticated %}<script type="application/json" id="progress-data" data-csrf="{{ csrf_token }}">{{ learn_progress|safe }}</script>
+    {% endif %}<script src="{% static 'js/progress.js' %}"></script>

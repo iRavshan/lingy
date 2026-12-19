@@ -41,6 +41,7 @@ class UserProfile(models.Model):
 
     # Learning progress (server-side source of truth for the mobile app)
     total_xp = models.PositiveIntegerField(default=0)
+    daily_bonus_date = models.DateField(null=True, blank=True)  # last day the daily-task XP was given
 
     def __str__(self):
         return f"{self.user.username} Profile"

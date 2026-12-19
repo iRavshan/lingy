@@ -194,6 +194,51 @@ class CourseTests(ApiTestCase):
         self.assertEqual(res.status_code, 400)
 
 
+class ProgressSyncTests(ApiTestCase):
+    """The website (session login) and the app (token) share one progress."""
+    URL = '/api/v1/me/progress/import/'
+
+    def finish(self, key):
+        return self.client.post(f'/api/v1/lessons/{key}/complete/', {'correct': 4, 'total': 4}, format='json').json()
+
+    def test_daily_bonus_once_a_day(self):
+        self.auth()
+        self.assertEqual([self.finish(k)['daily_bonus'] for k in ['1', '2', '3', '4']], [0, 0, 20, 0])
+        progress = self.client.get('/api/v1/me/progress/').json()
+        self.assertEqual(progress['total_xp'], 10 + 15 + 15 + 15 + 20)
+
+    def test_import_guest_progress(self):
+        self.auth()
+        payload = {'completed_lessons': ['1', '2', 'nope'], 'today': ['2'], 'total_xp': 25}
+        data = self.client.post(self.URL, payload, format='json').json()
+        self.assertEqual(data['completed_lessons'], ['1', '2'])
+        self.assertEqual(data['total_xp'], 25)
+        self.assertEqual(data['daily']['done'], 1)
+        self.assertEqual(data['current_lesson'], '3')
+        # Sending it again changes nothing
+        self.assertEqual(self.client.post(self.URL, payload, format='json').json()['total_xp'], 25)
+
+    def test_import_limits_xp(self):
+        self.auth()
+        data = self.client.post(self.URL, {'completed_lessons': ['1', '15'], 'total_xp': 99999}, format='json').json()
+        self.assertEqual(data['total_xp'], 20)  # lesson 1 and the removed "Ng" lesson
+        for _ in range(2):
+            data = self.client.post(self.URL, {'completed_lessons': ['15'], 'total_xp': 99999}, format='json').json()
+        self.assertEqual(data['total_xp'], 20)
+
+    def test_import_requires_login(self):
+        self.assertEqual(self.client.post(self.URL, {}, format='json').status_code, 401)
+
+    def test_website_shows_account_progress(self):
+        self.auth()
+        self.finish('1')
+        web = self.client_class()
+        web.force_login(User.objects.get())
+        self.assertContains(web.get('/learn/'), '"total_xp": 10, "completed": ["1"], "daily_done": 1, "daily_target": 3')
+        self.assertContains(web.get('/user/profile/'), '1 / 17')
+        self.assertNotContains(self.client_class().get('/learn/'), 'progress-data')
+
+
 class TranslateTests(ApiTestCase):
     def test_words_and_fingerspelling(self):
         res = self.client.post('/api/v1/translate/', {'text': "Sarimsoq piyoz, uch shaftoli!"}, format='json')

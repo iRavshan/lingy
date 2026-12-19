@@ -58,6 +58,7 @@
     </div>
 
     <script src="{% static 'js/uz.js' %}"></script>
+    {% include 'partials/progress.html' %}
     <script>
     // Set initial theme before rendering
     const savedTheme = localStorage.getItem('uzsl_theme') || 'dark';
@@ -224,22 +225,20 @@
         
         const lessId = params.get('id');
         const xpPts = parseInt(params.get('xp')) || 10;
-        document.getElementById('finishXp').textContent = `+${xpPts} XP`;
-        if (lessId) {
-            let completed = JSON.parse(localStorage.getItem('uzsl_completed_lessons') || '[]');
-            if (!completed.includes(lessId)) {
-                completed.push(lessId);
-                localStorage.setItem('uzsl_completed_lessons', JSON.stringify(completed));
-                let curXp = parseInt(localStorage.getItem('uzsl_total_xp') || '0');
-                localStorage.setItem('uzsl_total_xp', curXp + xpPts);
-            }
-        }
+        // Wrong answers were added to the end of the list as extra questions
+        const total = targetLetters.length * 2;
+        const mistakes = questions.length - total;
+        const saved = lessId
+            ? Progress.finish(lessId, xpPts, { correct: Math.max(0, total - mistakes), total, mistakes })
+            : Promise.resolve(`+${xpPts} XP`);
 
-        setTimeout(() => {
+        // The finish screen leads to the path, so the result has to be saved first
+        Promise.all([saved, new Promise(r => setTimeout(r, 500))]).then(([text]) => {
+            document.getElementById('finishXp').textContent = text;
             document.getElementById('screenLesson').classList.remove('active');
             document.getElementById('screenFinish').classList.add('active');
             createConfetti();
-        }, 500);
+        });
     }
 
     function quitLesson() {

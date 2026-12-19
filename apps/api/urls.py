@@ -22,6 +22,7 @@ urlpatterns = [
     path('me/social/<str:provider>/', views.SocialDisconnectView.as_view(), name='social-disconnect'),
     path('me/streak/', views.StreakView.as_view(), name='streak'),
     path('me/progress/', views.ProgressView.as_view(), name='progress'),
+    path('me/progress/import/', views.ProgressImportView.as_view(), name='progress-import'),
     path('onboarding/options/', views.OnboardingOptionsView.as_view(), name='onboarding-options'),
 
     # Content

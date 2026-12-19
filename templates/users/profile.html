@@ -25,59 +25,59 @@
                     <div class="stat-card">
                         <div class="stat-icon fire"><i class="fa-solid fa-fire"></i></div>
                         <div class="stat-detail">
-                            <h4>3 kun</h4>
+                            <h4>{{ profile.current_streak }} kun</h4>
                             <p>Muntazamlik</p>
                         </div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon bolt"><i class="fa-solid fa-bolt"></i></div>
                         <div class="stat-detail">
-                            <h4>1,250</h4>
+                            <h4>{{ profile.total_xp }}</h4>
                             <p>Umumiy XP</p>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon trophy"><i class="fa-solid fa-trophy"></i></div>
+                        <div class="stat-icon trophy"><i class="fa-solid fa-graduation-cap"></i></div>
                         <div class="stat-detail">
-                            <h4>Bronza</h4>
-                            <p>Joriy liga</p>
+                            <h4>{{ lessons_done }} / {{ lessons_total }}</h4>
+                            <p>Yakunlangan darslar</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="section-title"><i class="fa-solid fa-medal"></i> Yutuqlar</div>
                 <div class="achievements-list">
-                    <div class="achievement-item unlocked primary">
+                    <div class="achievement-item{% if first_completion %} unlocked primary{% endif %}">
                         <div class="achievement-icon">
                             <i class="fa-solid fa-hands-asl-interpreting"></i>
                         </div>
                         <div class="achievement-info">
                             <h4>Boşlanğiç qadam</h4>
-                            <p>Birinçi darsni muvaffaqiyatli yakunladingiz</p>
+                            <p>Birinçi darsni yakunlang</p>
                         </div>
-                        <div class="achievement-date">2 kun oldin</div>
+                        <div class="achievement-date">{% if first_completion %}{{ first_completion.completed_at|date:'d.m.Y' }}{% else %}<i class="fa-solid fa-lock"></i>{% endif %}</div>
                     </div>
                     
-                    <div class="achievement-item unlocked">
+                    <div class="achievement-item{% if profile.longest_streak >= 3 %} unlocked{% endif %}">
                         <div class="achievement-icon">
                             <i class="fa-solid fa-fire"></i>
                         </div>
                         <div class="achievement-info">
                             <h4>Alanga!</h4>
-                            <p>3 kunlik ketma-ketlik (zanjir) ga erişdingiz</p>
+                            <p>3 kun ketma-ket şuğullaning</p>
                         </div>
-                        <div class="achievement-date">Bugun</div>
+                        <div class="achievement-date"><i class="fa-solid fa-{% if profile.longest_streak >= 3 %}check{% else %}lock{% endif %}"></i></div>
                     </div>
 
-                    <div class="achievement-item">
+                    <div class="achievement-item{% if course_finished %} unlocked{% endif %}">
                         <div class="achievement-icon">
                             <i class="fa-solid fa-certificate"></i>
                         </div>
                         <div class="achievement-info">
                             <h4>UzSL asoslari</h4>
-                            <p>Birinçi daraja sertifikatini qölga kiriting</p>
+                            <p>Kursdagi barça darslarni yakunlang</p>
                         </div>
-                        <div class="achievement-date"><i class="fa-solid fa-lock"></i></div>
+                        <div class="achievement-date"><i class="fa-solid fa-{% if course_finished %}check{% else %}lock{% endif %}"></i></div>
                     </div>
                 </div>
             </div>

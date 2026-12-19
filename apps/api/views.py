@@ -17,7 +17,8 @@ from apps.users.streak import MAX_FREEZES, weekly_streak
 from . import serializers as s
 from .social import SocialAuthError, login_with_google, login_with_telegram, verify_google_id_token, verify_telegram_login
 from .progress import (
-    build_questions, completed_keys, compute_xp, daily_progress, lesson_statuses, ordered_lessons,
+    award_daily_bonus, build_questions, completed_keys, compute_xp, daily_progress, import_progress,
+    lesson_statuses, ordered_lessons,
 )
 from .translate import translate
 from .utils import media_url, normalize_uz
@@ -253,13 +254,17 @@ class ProgressView(APIView):
 
     @extend_schema(tags=['Progress'], responses=s.ProgressSerializer, summary="Umumiy progress, kunlik vazifa, streak")
     def get(self, request):
-        user, profile = request.user, _profile(request.user)
+        return Response(self.data(request.user))
+
+    @staticmethod
+    def data(user):
+        profile = _profile(user)
         lessons = ordered_lessons()
         done = completed_keys(user)
         statuses = lesson_statuses(lessons, done)
         completed = [l.key for l in lessons if l.key in done]
         total = len(lessons)
-        return Response(s.ProgressSerializer({
+        return s.ProgressSerializer({
             'total_xp': profile.total_xp,
             'completed_lessons': completed,
             'completed_count': len(completed),
@@ -268,7 +273,22 @@ class ProgressView(APIView):
             'current_lesson': next((k for k, v in statuses.items() if v == 'current'), None),
             'daily': daily_progress(user, profile),
             'streak': _streak_data(user, profile),
-        }).data)
+        }).data
+
+
+class ProgressImportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(tags=['Progress'], request=s.ProgressImportSerializer, responses=s.ProgressSerializer,
+                   summary="Mehmon sifatida yiğilgan progressni akkauntga ötkaziş")
+    def post(self, request):
+        ser = s.ProgressImportSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        data = ser.validated_data
+        with transaction.atomic():
+            profile = UserProfile.objects.select_for_update().get_or_create(user=request.user)[0]
+            import_progress(request.user, profile, set(data['completed_lessons']), set(data['today']), data['total_xp'])
+        return Response(ProgressView.data(request.user))
 
 
 # ==========================================================================
@@ -403,7 +423,7 @@ class LessonCompleteView(APIView):
 
         passed, xp = compute_xp(lesson, data['mistakes'])
         score = round(data['correct'] * 100 / data['total'])
-        first = False
+        first, bonus = False, 0
 
         with transaction.atomic():
             profile = UserProfile.objects.select_for_update().get_or_create(user=request.user)[0]
@@ -413,14 +433,14 @@ class LessonCompleteView(APIView):
                 )
                 if created:
                     first = True
-                    profile.total_xp = F('total_xp') + xp
+                    profile.total_xp += xp  # the row is locked
                     profile.save(update_fields=['total_xp'])
-                    profile.refresh_from_db(fields=['total_xp'])
                 else:
                     # Replays are welcome but give no extra XP (same as the website)
                     completion.attempts = F('attempts') + 1
                     completion.best_score = max(completion.best_score, score)
                     completion.save(update_fields=['attempts', 'best_score', 'updated_at'])
+                bonus = award_daily_bonus(request.user, profile)
 
         keys = [l.key for l in lessons]
         idx = keys.index(lesson.key)
@@ -429,6 +449,7 @@ class LessonCompleteView(APIView):
             'passed': passed,
             'first_completion': first,
             'xp_earned': xp if first else 0,
+            'daily_bonus': bonus,
             'total_xp': profile.total_xp,
             'score': score,
             'next_lesson': keys[idx + 1] if passed and idx + 1 < len(keys) else None,
