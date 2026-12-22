@@ -15,7 +15,10 @@
             <div class="section-title"><i class="fa-solid fa-user-pen"></i> Şaxsiy ma'lumotlar</div>
 
             <div class="avatar-upload">
-                <div class="avatar-preview">{% for key, src in avatars %}{% if key == avatar %}<img id="avatarPreview" src="{{ src }}" alt="" width="80" height="80">{% endif %}{% endfor %}</div>
+                <div class="avatar-wrap is-small">
+                    <div class="avatar-preview">{% for key, src in avatars %}{% if key == avatar %}<img id="avatarPreview" src="{{ src }}" alt="" width="80" height="80">{% endif %}{% endfor %}</div>
+                    <span class="avatar-status" id="statusPreview"{% if not status %} hidden{% endif %}>{% for key, label, src in statuses %}{% if key == status %}<img src="{{ src }}" alt="">{% endif %}{% endfor %}</span>
+                </div>
                 <div>
                     <strong class="settings-name">{{ user.get_full_name|default:user.email }}</strong>
                     <p>{{ user.date_joined|date:'d.m.Y' }} dan beri Remu'da</p>
@@ -34,6 +37,26 @@
                     {% endfor %}
                 </div>
                 {% if errors.avatar %}<p class="form-error">{{ errors.avatar }}</p>{% endif %}
+            </fieldset>
+
+            <fieldset class="avatar-picker status-picker">
+                <legend>Status</legend>
+                <p class="form-hint status-lead">Avataringizning yuqori burçagida çiqib turadi.</p>
+                <div class="status-grid">
+                    <label class="status-option">
+                        <input type="radio" name="status" value=""{% if not status %} checked{% endif %} data-src="">
+                        <span class="status-pic is-none"><i class="fa-solid fa-ban" aria-hidden="true"></i></span>
+                        <span class="status-name">Statussiz</span>
+                    </label>
+                    {% for key, label, src in statuses %}
+                    <label class="status-option">
+                        <input type="radio" name="status" value="{{ key }}"{% if key == status %} checked{% endif %} data-src="{{ src }}">
+                        <span class="status-pic"><img src="{{ src }}" alt="" width="34" height="34" loading="lazy"></span>
+                        <span class="status-name">{{ label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if errors.status %}<p class="form-error">{{ errors.status }}</p>{% endif %}
             </fieldset>
 
             <div class="form-group">
@@ -153,6 +176,15 @@
             const preview = document.getElementById('avatarPreview');
             document.querySelectorAll('input[name="avatar"]').forEach(input => {
                 input.addEventListener('change', () => { if (preview) preview.src = input.dataset.src; });
+            });
+
+            const badge = document.getElementById('statusPreview');
+            document.querySelectorAll('input[name="status"]').forEach(input => {
+                input.addEventListener('change', () => {
+                    badge.hidden = !input.dataset.src;
+                    badge.innerHTML = input.dataset.src ? '<img alt="">' : '';
+                    if (input.dataset.src) badge.firstChild.src = input.dataset.src;
+                });
             });
 
             const theme = document.getElementById('themeSwitch');

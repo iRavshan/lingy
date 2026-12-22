@@ -301,6 +301,12 @@ class SettingsPageTests(ApiTestCase):
         self.assertEqual(UserProfile.objects.get(user=self.user).avatar, 'bobo')
         self.assertContains(self.web.get('/user/profile/'), 'img/avatars/bobo.svg')
         self.assertContains(self.web.get('/learn/'), 'class="nav-avatar" src="/static/img/avatars/bobo.svg"')
+        self.assertNotContains(self.web.get('/learn/'), 'class="nav-status"')  # no status by default
+        self.post(form='profile', full_name='Ali', email='ali@example.com', status='coffee')
+        self.assertContains(self.web.get('/learn/'), 'class="nav-status" src="/static/img/status/coffee.svg"')
+        self.assertContains(self.web.get('/user/profile/'), 'avatar-status')
+        self.post(form='profile', full_name='Ali', email='ali@example.com', status='')
+        self.assertEqual(UserProfile.objects.get(user=self.user).status, '')
         res = self.post(form='profile', full_name='Ali', email='ali@example.com', avatar='../x')
         self.assertEqual(res.status_code, 200)
         self.assertEqual(UserProfile.objects.get(user=self.user).avatar, 'bobo')

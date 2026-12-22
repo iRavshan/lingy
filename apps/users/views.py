@@ -11,7 +11,7 @@ from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
-from .avatars import AVATARS, avatar_key, avatar_url
+from .avatars import AVATARS, STATUSES, STATUS_LABELS, avatar_key, avatar_url, status_url, user_look
 from .models import UserProfile
 from .turnstile import verify_turnstile
 import json
@@ -244,6 +244,7 @@ def _save_profile(request, user, profile):
     email = (request.POST.get('email') or '').strip().lower()
     goal = request.POST.get('daily_goal') or ''
     avatar = request.POST.get('avatar') or ''
+    status = request.POST.get('status')  # '' = no status; None = field not sent
     errors = {}
 
     if not full_name:
@@ -268,6 +269,8 @@ def _save_profile(request, user, profile):
         errors['daily_goal'] = "Notöğri tanlov."
     if avatar and avatar not in AVATARS:
         errors['avatar'] = "Notöğri tanlov."
+    if status and status not in STATUS_LABELS:
+        errors['status'] = "Notöğri tanlov."
     if errors:
         return errors
 
@@ -287,6 +290,9 @@ def _save_profile(request, user, profile):
     if avatar:
         profile.avatar = avatar
         fields.append('avatar')
+    if status is not None:
+        profile.status = status
+        fields.append('status')
     if fields:
         profile.save(update_fields=fields)
     return {}
@@ -359,6 +365,8 @@ def settings_view(request):
         'goals': goals,
         'avatars': [(key, avatar_url(key)) for key in AVATARS],
         'avatar': (request.POST.get('avatar') if form == 'profile' else None) or avatar_key(user, profile),
+        'statuses': [(key, label, status_url(key)) for key, label in STATUSES],
+        'status': request.POST.get('status', profile.status) if form == 'profile' else profile.status,
         'default_target': DEFAULT_DAILY_TARGET,
         'has_password': user.has_usable_password(),
     })
@@ -374,7 +382,7 @@ def profile_view(request):
     done = completions.count()
     return render(request, 'users/profile.html', {
         'profile': profile,
-        'avatar_src': avatar_url(avatar_key(request.user, profile)),
+        'look': user_look(request.user, profile),
         'lessons_done': done,
         'lessons_total': total,
         'first_completion': completions.order_by('completed_at').first(),

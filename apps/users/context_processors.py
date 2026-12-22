@@ -24,14 +24,18 @@ def progress_context(request):
             'hearts': hearts_data(profile),
         })
 
-    def user_avatar():  # picture for the sidebar's Profil item
-        from .avatars import avatar_key, avatar_url
+    cache = {}
 
-        user = request.user
-        profile = UserProfile.objects.filter(user=user).first() if user.is_authenticated else None
-        return avatar_url(avatar_key(user, profile))
+    def look():  # avatar and status badge for the sidebar's Profil item
+        if 'look' not in cache:
+            from .avatars import user_look
 
-    return {'learn_progress': learn_progress, 'user_avatar': user_avatar}
+            user = request.user
+            profile = UserProfile.objects.filter(user=user).first() if user.is_authenticated else None
+            cache['look'] = user_look(user, profile)
+        return cache['look']
+
+    return {'learn_progress': learn_progress, 'user_look': look}
 
 
 def streak_context(request):

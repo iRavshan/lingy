@@ -8,8 +8,11 @@
             
             <div class="profile-header">
                 <div class="profile-user-info">
-                    <div class="profile-avatar">
-                        <img src="{{ avatar_src }}" alt="{{ user.first_name }} avatari" width="116" height="116">
+                    <div class="avatar-wrap">
+                        <div class="profile-avatar">
+                            <img src="{{ look.avatar }}" alt="{{ user.first_name }} avatari" width="116" height="116">
+                        </div>
+                        {% if look.status %}<span class="avatar-status" title="{{ look.status_label }}"><img src="{{ look.status }}" alt="{{ look.status_label }}"></span>{% endif %}
                     </div>
                     <div class="profile-details">
                         <h1>{{user.first_name}}</h1>

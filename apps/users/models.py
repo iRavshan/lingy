@@ -47,6 +47,8 @@ class UserProfile(models.Model):
     hearts_updated_at = models.DateTimeField(null=True, blank=True, help_text="Bu vaqtdan beri yuraklar tiklanmoqda")
     # Key from apps/users/avatars.py; empty until the person picks one
     avatar = models.CharField(max_length=20, blank=True, default='')
+    # Status badge on the avatar (apps/users/avatars.py STATUSES); empty = none
+    status = models.CharField(max_length=20, blank=True, default='')
 
     def __str__(self):
         return f"{self.user.username} Profile"

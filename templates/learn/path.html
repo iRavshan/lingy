@@ -312,7 +312,7 @@ renderPath();
                 <div class="streak-panel-bottom">
                     <div class="streak-week">
                         {% for day in weekly_streak %}
-                        <div class="streak-day">
+                        <div class="streak-day{% if day.status == 'active' or day.status == 'freeze' %} is-done{% endif %}">
                             <span class="day-name">{{ day.name|truncatechars:4 }}</span>
                             {% if day.status == 'active' or day.status == 'freeze' %}<div class="day-circle active"><i class="fa-solid fa-check"></i></div>{% else %}<div class="day-circle"></div>{% endif %}
                         </div>

@@ -46,23 +46,23 @@
             </a>
             <div class="sidebar-menu">
                 <a href="{% url 'path' %}" class="{% if request.resolver_match.url_name == 'path' %}active{% endif %}">
-                    <i class="fa-solid fa-house"></i> Örganiş
+                    <img class="nav-pic" src="{% static 'img/nav/learn.svg' %}" alt=""> Örganiş
                 </a>
                 <a href="{% url 'translator' %}" class="{% if request.resolver_match.url_name == 'translator' %}active{% endif %}">
-                    <i class="fa-solid fa-hands-asl-interpreting"></i> Tarjimon
+                    <img class="nav-pic" src="{% static 'img/nav/translator.svg' %}" alt=""> Tarjimon
                 </a>
                 <a href="{% url 'alphabet' %}" class="{% if request.resolver_match.url_name == 'alphabet' %}active{% endif %}">
-                    <i class="fa-solid fa-hand-sparkles"></i> Alifbo
+                    <img class="nav-pic" src="{% static 'img/nav/alphabet.svg' %}" alt=""> Alifbo
                 </a>
                 <a href="{% url 'dictionary' %}" class="{% if request.resolver_match.url_name == 'dictionary' %}active{% endif %}">
-                    <i class="fa-solid fa-book"></i> Luğat
+                    <img class="nav-pic" src="{% static 'img/nav/dictionary.svg' %}" alt=""> Luğat
                 </a>
                 <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                    <img class="nav-avatar" src="{{ user_avatar }}" alt=""> Profil
+                    <span class="nav-avatar-wrap"><img class="nav-avatar" src="{{ user_look.avatar }}" alt="">{% if user_look.status %}<img class="nav-status" src="{{ user_look.status }}" alt="">{% endif %}</span> Profil
                 </a>
                 <div class="more-menu-wrapper">
                     <a href="#">
-                        <i class="fa-solid fa-ellipsis"></i> Köproq
+                        <img class="nav-pic" src="{% static 'img/nav/more.svg' %}" alt=""> Köproq
                     </a>
                     <div class="more-dropdown">
                         <a href="#"><i class="fa-solid fa-graduation-cap"></i> Remu Academy</a>
@@ -103,23 +103,23 @@
         <nav class="bottom-nav">
             <div class="bottom-nav-inner">
                 <a href="{% url 'path' %}" class="nav-tab {% if request.resolver_match.url_name == 'path' %}active{% endif %}">
-                    <i class="fa-solid fa-house"></i>
+                    <img class="nav-pic" src="{% static 'img/nav/learn.svg' %}" alt="">
                     <span>Örganiş</span>
                 </a>
                 <a href="{% url 'translator' %}" class="nav-tab {% if request.resolver_match.url_name == 'translator' %}active{% endif %}">
-                    <i class="fa-solid fa-hands-asl-interpreting"></i>
+                    <img class="nav-pic" src="{% static 'img/nav/translator.svg' %}" alt="">
                     <span>Tarjimon</span>
                 </a>
                 <a href="{% url 'alphabet' %}" class="nav-tab {% if request.resolver_match.url_name == 'alphabet' %}active{% endif %}">
-                    <i class="fa-solid fa-hand-sparkles"></i>
+                    <img class="nav-pic" src="{% static 'img/nav/alphabet.svg' %}" alt="">
                     <span>Alifbo</span>
                 </a>
                 <a href="{% url 'dictionary' %}" class="nav-tab {% if request.resolver_match.url_name == 'dictionary' %}active{% endif %}">
-                    <i class="fa-solid fa-book"></i>
+                    <img class="nav-pic" src="{% static 'img/nav/dictionary.svg' %}" alt="">
                     <span>Luğat</span>
                 </a>
                 <a href="{% url 'profile' %}" class="nav-tab {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                    <img class="nav-avatar" src="{{ user_avatar }}" alt="">
+                    <span class="nav-avatar-wrap"><img class="nav-avatar" src="{{ user_look.avatar }}" alt="">{% if user_look.status %}<img class="nav-status" src="{{ user_look.status }}" alt="">{% endif %}</span>
                     <span>Profil</span>
                 </a>
             </div>
