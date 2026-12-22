@@ -1,0 +1,23 @@
+<!-- Shown when the shared hearts run out (static/js/progress.js) -->
+    <div id="screenNoHearts" class="main-content">
+        <div class="finish-container">
+            <div class="finish-icon is-fail"><i class="fa-solid fa-heart-crack"></i></div>
+            <h1>Yuraklar tugadi</h1>
+            <p>Har bir xato javob bitta yurak oladi. Yuraklar har 30 daqiqada bittadan qaytadi.</p>
+            <div class="finish-xp is-heart" id="noHeartsTimer"></div>
+            <button class="btn-check active" onclick="quitLesson()">Örganiş yöliga qaytiş</button>
+        </div>
+    </div>
+    <script>
+    function showNoHearts() {
+        document.querySelectorAll('#screenLesson, #screenFinish, #screenFail').forEach(el => el && el.classList.remove('active'));
+        document.getElementById('screenNoHearts').classList.add('active');
+        const timer = document.getElementById('noHeartsTimer');
+        const tick = () => {
+            if (Progress.hearts().count > 0) return location.reload(); // a heart is back: start again
+            timer.innerHTML = '<i class="fa-solid fa-heart"></i> ' + Progress.nextHeartText();
+        };
+        tick();
+        setInterval(tick, 15000);
+    }
+    </script>

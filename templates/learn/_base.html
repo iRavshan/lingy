@@ -67,16 +67,18 @@
                     <div class="more-dropdown">
                         <a href="#"><i class="fa-solid fa-graduation-cap"></i> Remu Academy</a>
                         <div class="dropdown-divider"></div>
+                        <button type="button" class="theme-switch-item" onclick="toggleLearnTheme()"><i class="fa-solid fa-moon"></i> <span>Qoronği rejim</span></button>
                         <a href="{% url 'settings' %}"><i class="fa-solid fa-gear"></i> Sozlamalar</a>
                         <a href="{% url 'contact' %}"><i class="fa-solid fa-circle-question"></i> Yordam</a>
                         <a href="{% url 'logout' %}" class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Çiqiş</a>
                     </div>
                 </div>
             </div>
-            <div class="sidebar-foot">
-                <span>Mavzu</span>
-                <button class="theme-toggle" type="button" onclick="toggleLearnTheme()" aria-label="Mavzuni özgartiriş"><i class="fa-solid fa-sun"></i></button>
-            </div>
+            <a class="sidebar-app" href="https://play.google.com/store/apps/details?id=learn.remu.uzsl" target="_blank" rel="noopener">
+                <span class="sidebar-app-icon"><i class="fa-brands fa-google-play"></i></span>
+                <span class="sidebar-app-text"><strong>Android ilova</strong><small>Google Play'dan yuklab oling</small></span>
+                <i class="fa-solid fa-arrow-down sidebar-app-arrow"></i>
+            </a>
         </aside>
 
         <!-- Main Content (Path) -->
@@ -87,6 +89,7 @@
                 <div class="top-stats">
                     <div class="stat-item stat-fire"><i class="fa-solid fa-fire"></i> <span id="streakCountMobile">{{ streak_count|default:'0' }}</span></div>
                     <div class="stat-item stat-bolt"><i class="fa-solid fa-bolt"></i> <span id="gemCountMobile">0</span></div>
+                    <div class="stat-item stat-heart js-hearts" title="Barça darslar uçun umumiy yuraklar"><i class="fa-solid fa-heart"></i> <span>5</span></div>
                     <button class="theme-toggle" onclick="toggleLearnTheme()"><i class="fa-solid fa-sun"></i></button>
                 </div>
             </nav>
@@ -142,6 +145,17 @@
             if (m) m.textContent = xp;
             var d = document.getElementById('gemCountDesktop');
             if (d) d.textContent = xp + ' XP';
+            // Shared hearts; the next one may come back while the page is open
+            var showHearts = function () {
+                var h = Progress.hearts();
+                document.querySelectorAll('.js-hearts').forEach(function (el) {
+                    el.querySelector('span').textContent = h.count;
+                    el.title = 'Barça darslar uçun umumiy yuraklar. ' + Progress.nextHeartText();
+                    el.classList.toggle('is-empty', h.count === 0);
+                });
+            };
+            showHearts();
+            setInterval(showHearts, 30000);
         })();
     </script>
 </body>

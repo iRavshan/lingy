@@ -38,12 +38,14 @@ def lesson_statuses(lessons, done):
 
 
 def compute_xp(lesson, mistakes):
-    """Return (passed, xp). Checkpoints have hearts; fewer hearts left → less XP (rounded down to 5)."""
+    """
+    Return (passed, xp). A lesson is failed only by running out of the shared hearts,
+    and then it is never sent. In checkpoints every mistake lowers the XP: `hearts`
+    is the scale (3 → full, 2/3, 1/3), rounded down to 5.
+    """
     if not lesson.hearts:
         return True, lesson.xp
-    left = lesson.hearts - mistakes
-    if left <= 0:
-        return False, 0
+    left = max(1, lesson.hearts - mistakes)
     if left >= lesson.hearts:
         return True, lesson.xp
     xp = lesson.xp * left / lesson.hearts

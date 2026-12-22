@@ -20,6 +20,7 @@ from .progress import (
     award_daily_bonus, build_questions, completed_keys, compute_xp, daily_progress, import_progress,
     lesson_statuses, ordered_lessons,
 )
+from .hearts import hearts_data, lose_heart
 from .translate import translate
 from .utils import media_url, normalize_uz
 
@@ -273,7 +274,27 @@ class ProgressView(APIView):
             'current_lesson': next((k for k, v in statuses.items() if v == 'current'), None),
             'daily': daily_progress(user, profile),
             'streak': _streak_data(user, profile),
+            'hearts': hearts_data(profile),
         }).data
+
+
+class HeartLoseView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(tags=['Progress'], request=None, responses=s.HeartsSerializer,
+                   summary="Xato javob: umumiy yuraklardan bittasini oliş")
+    def post(self, request):
+        with transaction.atomic():
+            profile = UserProfile.objects.select_for_update().get_or_create(user=request.user)[0]
+            return Response(lose_heart(profile))
+
+
+class HeartsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(tags=['Progress'], responses=s.HeartsSerializer, summary="Yuraklar soni va keyingisi qaçon")
+    def get(self, request):
+        return Response(hearts_data(_profile(request.user)))
 
 
 class ProgressImportView(APIView):

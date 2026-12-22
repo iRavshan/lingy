@@ -42,6 +42,9 @@ class UserProfile(models.Model):
     # Learning progress (server-side source of truth for the mobile app)
     total_xp = models.PositiveIntegerField(default=0)
     daily_bonus_date = models.DateField(null=True, blank=True)  # last day the daily-task XP was given
+    # Hearts are shared by all lessons; see apps/api/hearts.py
+    hearts = models.PositiveSmallIntegerField(default=5)
+    hearts_updated_at = models.DateTimeField(null=True, blank=True, help_text="Bu vaqtdan beri yuraklar tiklanmoqda")
 
     def __str__(self):
         return f"{self.user.username} Profile"

@@ -138,7 +138,7 @@ function renderPath() {
         const pathWrap = document.createElement('div');
         pathWrap.className = 'path-container';
 
-        // Dotted line through the lessons; the finished part is solid
+        // The road through the lessons; the finished part glows, a moving line leads to the next lesson
         const points = unit.lessons.map((_, i) => [getX(zigzag[i % zigzag.length]), rowHeight * (i + 0.5)]);
         const curve = (pts) => pts.map(([x, y], i) => {
             if (!i) return `M${x} ${y}`;
@@ -146,16 +146,28 @@ function renderPath() {
             return `C${px} ${my} ${x} ${my} ${x} ${y}`;
         }).join(' ');
         const doneCount = unit.lessons.filter(l => l.status === 'completed').length;
+        const currentIdx = unit.lessons.findIndex(l => l.status === 'current');
+        const height = rowHeight * points.length;
+        const gradId = `path-done-${ui}`;
         pathWrap.innerHTML = `
-            <svg class="path-line" height="${rowHeight * points.length}" aria-hidden="true">
-                <path class="track" d="${curve(points)}"/>
-                ${doneCount ? `<path class="done" d="${curve(points.slice(0, doneCount + 1))}"/>` : ''}
+            <svg class="path-line" height="${height}" aria-hidden="true">
+                <defs>
+                    <linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${rowHeight * Math.max(doneCount, 1)}">
+                        <stop offset="0" style="stop-color: var(--secondary)"/>
+                        <stop offset="1" style="stop-color: var(--primary)"/>
+                    </linearGradient>
+                </defs>
+                <path class="road" d="${curve(points)}"/>
+                <path class="lane" d="${curve(points)}"/>
+                ${doneCount > 1 ? `<path class="done" stroke="url(#${gradId})" d="${curve(points.slice(0, doneCount))}"/>` : ''}
+                ${currentIdx > 0 ? `<path class="flow" d="${curve(points.slice(currentIdx - 1, currentIdx + 1))}"/>` : ''}
             </svg>`;
 
         unit.lessons.forEach((lesson, li) => {
             const alignment = zigzag[li % zigzag.length];
             const row = document.createElement('div');
             row.className = 'path-row';
+            row.style.setProperty('--i', li);
             
             const nodeClass = `node pos-${alignment} ${lesson.status}${lesson.checkpoint ? ' checkpoint' : ''}`;
             
@@ -175,10 +187,12 @@ function renderPath() {
             node.className = nodeClass;
             node.setAttribute('aria-label', lesson.title);
             node.onclick = () => openPopup(lesson);
+            const xpIcon = lesson.status === 'completed' ? 'fa-circle-check' : 'fa-bolt';
             node.innerHTML = `
+                <span class="node-shine"></span>
                 ${iconHTML}
-                ${lesson.status === 'current' ? '<span class="node-tip">Davom etiş</span>' : ''}
-                <span class="node-label">${lesson.title}<small>+${lesson.xp} XP</small></span>
+                ${lesson.status === 'current' ? `<span class="node-tip">${doneCount ? 'Davom etiş' : 'Boşlaş'}</span>` : ''}
+                <span class="node-label"><b>${lesson.title}</b><span class="node-xp"><i class="fa-solid ${xpIcon}"></i> ${lesson.xp} XP</span></span>
             `;
 
             row.appendChild(node);
@@ -240,6 +254,13 @@ function openPopup(lesson) {
         btn.className = 'popup-btn locked';
     }
 
+    // Shared hearts: none left, no lesson can be started
+    if (lesson.status !== 'locked' && Progress.hearts().count === 0) {
+        desc.textContent = `Yuraklar tugadi. ${Progress.nextHeartText()}.`;
+        btn.textContent = 'Yuraklar tugadi';
+        btn.className = 'popup-btn locked';
+    }
+
     overlay.classList.add('active');
 }
 
@@ -249,7 +270,7 @@ function closePopup() {
 
 function startLesson() {
     if (!currentLesson) return;
-    if (currentLesson.status === 'locked') return;
+    if (currentLesson.status === 'locked' || Progress.hearts().count === 0) return;
     if (currentLesson.link) {
         window.location.href = currentLesson.link;
     } else {
@@ -293,7 +314,7 @@ renderPath();
                         {% for day in weekly_streak %}
                         <div class="streak-day">
                             <span class="day-name">{{ day.name|truncatechars:4 }}</span>
-                            <div class="day-circle {% if day.status == 'active' or day.status == 'freeze' %}active{% endif %}"></div>
+                            {% if day.status == 'active' or day.status == 'freeze' %}<div class="day-circle active"><i class="fa-solid fa-check"></i></div>{% else %}<div class="day-circle"></div>{% endif %}
                         </div>
                         {% endfor %}
                     </div>
@@ -306,6 +327,7 @@ renderPath();
         <div class="stat-item stat-bolt" title="Yiğilgan tajriba (XP)">
             <i class="fa-solid fa-bolt"></i> <span id="gemCountDesktop">0 XP</span>
         </div>
+        <div class="stat-item stat-heart js-hearts" title="Barça darslar uçun umumiy yuraklar"><i class="fa-solid fa-heart"></i> <span>5</span></div>
     </div>
 
     <!-- Course Progress Card -->

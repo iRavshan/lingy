@@ -20,6 +20,12 @@
                 : '<i class="fa-solid fa-moon"></i>';
             btn.title = theme === 'dark' ? 'Yoruğ rejim' : 'Qoronği rejim';
         });
+        // The item in the "Köproq" menu names the theme it switches to
+        document.querySelectorAll('.theme-switch-item').forEach(item => {
+            item.innerHTML = theme === 'dark'
+                ? '<i class="fa-solid fa-sun"></i> <span>Yoruğ rejim</span>'
+                : '<i class="fa-solid fa-moon"></i> <span>Qoronği rejim</span>';
+        });
     }
 
     // Apply on load (before paint)

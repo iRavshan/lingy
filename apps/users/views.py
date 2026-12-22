@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import logout, login, authenticate
+from django.contrib.auth import logout, login, authenticate, update_session_auth_hash
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.models import User
@@ -229,9 +229,127 @@ def logout_view(request):
     return redirect('login')
 
 
+def _password_errors(password, user):
+    try:
+        validate_password(password, user=user)
+    except ValidationError as exc:
+        return [PASSWORD_ERRORS_UZ.get(e.code, msg) for e, msg in zip(exc.error_list, exc.messages)]
+    return []
+
+
+def _save_profile(request, user, profile):
+    """Name, email and daily goal. Returns a dict of field errors."""
+    full_name = ' '.join((request.POST.get('full_name') or '').split())
+    email = (request.POST.get('email') or '').strip().lower()
+    goal = request.POST.get('daily_goal') or ''
+    errors = {}
+
+    if not full_name:
+        errors['full_name'] = "Ismingizni kiriting."
+    elif len(full_name) > 150:
+        errors['full_name'] = "Ism juda uzun."
+    if email or user.email:  # Telegram accounts may have no email yet
+        try:
+            validate_email(email)
+        except ValidationError:
+            errors['email'] = "Elektron poçta manzili notöğri."
+    email_changed = email != (user.email or '').lower()
+    if 'email' not in errors and email_changed:
+        taken = User.objects.exclude(pk=user.pk).filter(email__iexact=email).exists() \
+            or User.objects.exclude(pk=user.pk).filter(username__iexact=email).exists()
+        if taken:
+            errors['email'] = "Bu elektron poçta boşqa akkauntga tegişli."
+        elif user.has_usable_password() and not user.check_password(request.POST.get('current_password') or ''):
+            # The email is the login, so changing it needs the password
+            errors['current_password'] = "Poçtani özgartiriş uçun joriy parolni kiriting."
+    if goal and goal not in dict(UserProfile.GOAL_CHOICES):
+        errors['daily_goal'] = "Notöğri tanlov."
+    if errors:
+        return errors
+
+    first, _, last = full_name.partition(' ')
+    user.first_name, user.last_name = first, last
+    if email_changed:
+        username = (user.username or '').lower()
+        if username == (user.email or '').lower() or '@' not in username:
+            # People sign in with the email (username = email); Telegram ids are replaced too
+            user.username = email
+        user.email = email
+    user.save()
+    if goal:
+        profile.daily_goal = goal
+        profile.save(update_fields=['daily_goal'])
+    return {}
+
+
+def _save_password(request, user):
+    current = request.POST.get('current_password') or ''
+    new = request.POST.get('new_password') or ''
+    errors = {}
+    if user.has_usable_password() and not user.check_password(current):
+        errors['current_password'] = "Joriy parol notöğri."
+    if not user.email:
+        errors['new_password'] = "Avval yuqorida elektron poçtangizni saqlang: parol bilan poçta orqali kirasiz."
+    elif not new:
+        errors['new_password'] = "Yangi parolni kiriting."
+    elif new != (request.POST.get('new_password2') or ''):
+        errors['new_password2'] = "Parollar bir xil emas."
+    else:
+        problems = _password_errors(new, user)
+        if problems:
+            errors['new_password'] = ' '.join(problems)
+    if errors:
+        return errors
+    user.set_password(new)
+    user.save(update_fields=['password'])
+    update_session_auth_hash(request, user)  # stay signed in on this device
+    return {}
+
+
 @login_required
+@require_http_methods(['GET', 'POST'])
 def settings_view(request):
-    return render(request, 'users/settings.html')
+    user = request.user
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    errors, form = {}, request.POST.get('form')
+
+    if request.method == 'POST':
+        if form == 'profile':
+            errors = _save_profile(request, user, profile)
+            if not errors:
+                messages.success(request, "Ma'lumotlar saqlandi.")
+                return redirect('settings')
+        elif form == 'password':
+            had_password = user.has_usable_password()
+            errors = _save_password(request, user)
+            if not errors:
+                messages.success(request, "Parol özgartirildi." if had_password else "Parol örnatildi. Endi poçta va parol bilan ham kira olasiz.")
+                return redirect('settings')
+        elif form == 'delete':
+            if user.has_usable_password() and not user.check_password(request.POST.get('password') or ''):
+                errors = {'delete_password': "Parol notöğri."}
+            elif not request.POST.get('confirm'):
+                errors = {'delete_confirm': "Öçirişni tasdiqlang."}
+            else:
+                logout(request)
+                user.delete()
+                return redirect('home')
+
+    from apps.api.progress import DAILY_TARGET, DEFAULT_DAILY_TARGET
+    # "Kuniga 15 daqiqa — muntazam" → "15 daqiqa"
+    goals = [(value, label.removeprefix('Kuniga ').split(' — ')[0], DAILY_TARGET[value])
+             for value, label in UserProfile.GOAL_CHOICES]
+    return render(request, 'users/settings.html', {
+        'errors': errors,
+        'form': form,
+        # After an error, keep what was typed
+        'full_name': request.POST.get('full_name', user.get_full_name()) if form == 'profile' else user.get_full_name(),
+        'email': request.POST.get('email', user.email) if form == 'profile' else user.email,
+        'daily_goal': (request.POST.get('daily_goal') if form == 'profile' else None) or profile.daily_goal or 'regular',
+        'goals': goals,
+        'default_target': DEFAULT_DAILY_TARGET,
+        'has_password': user.has_usable_password(),
+    })
 
 
 @login_required

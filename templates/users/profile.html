@@ -16,7 +16,7 @@
                         <p><i class="fa-solid fa-calendar-days"></i> {{ user.date_joined|date:'d.m.Y' }} dan beri</p>
                     </div>
                 </div>
-                <button class="btn-edit"><i class="fa-solid fa-pen"></i> Tahrirlaş</button>
+                <a href="{% url 'settings' %}" class="btn-edit"><i class="fa-solid fa-pen"></i> Tahrirlaş</a>
             </div>
 
             <div class="profile-body">

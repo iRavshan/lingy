@@ -1,101 +1,162 @@
 {% extends 'learn/_base.html' %}
 {% block title %}Sozlamalar{% endblock %}
-{% load static %}
 {% block content %}
     <div class="settings-page">
+        <h1 class="settings-header">Sozlamalar</h1>
 
+        {% for message in messages %}
+            <div class="settings-notice is-{{ message.tags }}" role="status"><i class="fa-solid fa-circle-check"></i> {{ message }}</div>
+        {% endfor %}
 
-            <h1 class="settings-header">Sozlamalar</h1>
+        <!-- Personal data -->
+        <form class="settings-section" method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="form" value="profile">
+            <div class="section-title"><i class="fa-solid fa-user-pen"></i> Şaxsiy ma'lumotlar</div>
 
-            <div class="settings-section">
-                <div class="section-title"><i class="fa-solid fa-user-pen"></i> Şaxsiy ma'lumotlar</div>
-                
-                <div class="avatar-upload">
-                    <div class="avatar-preview"><i class="fa-solid fa-user"></i></div>
-                    <div>
-                        <button class="btn-upload">Rasm yuklaş</button>
-                        <p>Ruxsat etilgan turlar: JPG, PNG. Maksimal: 2MB.</p>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Töliq ism</label>
-                    <input type="text" class="form-input" value="Sardorbek">
-                </div>
-                <div class="form-group">
-                    <label>Elektron poçta</label>
-                    <input type="email" class="form-input" value="sardorbek@email.com">
-                </div>
-                <div class="form-group">
-                    <label>Yangi parol (ixtiyoriy)</label>
-                    <input type="password" class="form-input" placeholder="••••••••">
+            <div class="avatar-upload">
+                <div class="avatar-preview">{{ full_name|default:email|first|upper }}</div>
+                <div>
+                    <strong class="settings-name">{{ user.get_full_name|default:user.email }}</strong>
+                    <p>{{ user.date_joined|date:'d.m.Y' }} dan beri Remu'da</p>
                 </div>
             </div>
 
-            <div class="settings-section">
-                <div class="section-title"><i class="fa-solid fa-sliders"></i> Ilova sozlamalari</div>
-                
-                <div class="toggle-row">
-                    <div class="toggle-label">
-                        <h4>Qoronği rejim</h4>
-                        <p>Ilova mavzusini tungi rejimga ötkaziş</p>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="themeSwitch" onchange="toggleLearnTheme()" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="toggle-row">
-                    <div class="toggle-label">
-                        <h4>Tovuş effektlari</h4>
-                        <p>Tugmalar bosilganda ovozli signal beriş</p>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="toggle-row">
-                    <div class="toggle-label">
-                        <h4>Öquv xabarnomalari</h4>
-                        <p>Kunlik eslatmalar orqali maqsadga erişiş</p>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
+            <div class="form-group">
+                <label for="fullName">Töliq ism</label>
+                <input type="text" id="fullName" name="full_name" class="form-input{% if errors.full_name %} is-invalid{% endif %}" value="{{ full_name }}" maxlength="150" autocomplete="name" required>
+                {% if errors.full_name %}<p class="form-error">{{ errors.full_name }}</p>{% endif %}
             </div>
-
-            <div class="settings-section">
-                <div class="section-title"><i class="fa-solid fa-bullseye"></i> Kunlik maqsad</div>
-                
-                <div class="form-group">
-                    <label>Bir kunda qança ball olmoqçisiz?</label>
-                    <select class="form-input">
-                        <option value="10">Oson (10 XP qariyb 5 daqiqa)</option>
-                        <option value="20" selected>Oddiy (20 XP qariyb 10 daqiqa)</option>
-                        <option value="30">Qiyin (30 XP qariyb 15 daqiqa)</option>
-                        <option value="50">Ekspert (50 XP qariyb 30 daqiqa)</option>
-                    </select>
-                </div>
+            <div class="form-group">
+                <label for="email">Elektron poçta</label>
+                <input type="email" id="email" name="email" class="form-input{% if errors.email %} is-invalid{% endif %}" value="{{ email }}" autocomplete="email"{% if user.email %} required{% endif %} data-initial="{{ user.email }}">
+                {% if errors.email %}<p class="form-error">{{ errors.email }}</p>{% endif %}
             </div>
-
+            {% if has_password %}
+            <div class="form-group" id="emailPasswordGroup"{% if not errors.current_password or form != 'profile' %} hidden{% endif %}>
+                <label for="emailPassword">Joriy parol</label>
+                <input type="password" id="emailPassword" name="current_password" class="form-input{% if errors.current_password and form == 'profile' %} is-invalid{% endif %}" autocomplete="current-password">
+                {% if errors.current_password and form == 'profile' %}<p class="form-error">{{ errors.current_password }}</p>
+                {% else %}<p class="form-hint">Poçta bilan tizimga kirasiz, shuning uçun uni özgartiriş uçun parol kerak.</p>{% endif %}
+            </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="dailyGoal">Kunlik maqsad</label>
+                <select id="dailyGoal" name="daily_goal" class="form-input">
+                    {% for value, label, target in goals %}
+                    <option value="{{ value }}"{% if value == daily_goal %} selected{% endif %}>Kuniga {{ target }} ta dars ({{ label }})</option>
+                    {% endfor %}
+                </select>
+                <p class="form-hint">Örganiş sahifasidagi kunlik vazifa şunga qarab hisoblanadi.</p>
+            </div>
             <div class="settings-actions">
-                <button class="btn-save" onclick="alert('Sozlamalar saqlandi!')">Saqlaş</button>
-                <button class="btn-upload btn-danger-text">Hisobni öçiriş</button>
+                <button type="submit" class="btn-save">Saqlaş</button>
             </div>
-            
+        </form>
+
+        <!-- Password -->
+        <form class="settings-section" method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="form" value="password">
+            <div class="section-title"><i class="fa-solid fa-lock"></i> {% if has_password %}Parolni özgartiriş{% else %}Parol örnatiş{% endif %}</div>
+            {% if not has_password %}
+                <p class="form-hint section-lead">Siz Google yoki Telegram orqali kirgansiz. Parol örnatsangiz, poçta va parol bilan ham kira olasiz.</p>
+            {% endif %}
+            {% if has_password %}
+            <div class="form-group">
+                <label for="currentPassword">Joriy parol</label>
+                <input type="password" id="currentPassword" name="current_password" class="form-input{% if errors.current_password and form == 'password' %} is-invalid{% endif %}" autocomplete="current-password">
+                {% if errors.current_password and form == 'password' %}<p class="form-error">{{ errors.current_password }}</p>{% endif %}
+            </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="newPassword">Yangi parol</label>
+                <input type="password" id="newPassword" name="new_password" class="form-input{% if errors.new_password %} is-invalid{% endif %}" autocomplete="new-password" minlength="8">
+                {% if errors.new_password %}<p class="form-error">{{ errors.new_password }}</p>{% else %}<p class="form-hint">Kamida 8 ta belgi.</p>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="newPassword2">Yangi parolni takrorlang</label>
+                <input type="password" id="newPassword2" name="new_password2" class="form-input{% if errors.new_password2 %} is-invalid{% endif %}" autocomplete="new-password">
+                {% if errors.new_password2 %}<p class="form-error">{{ errors.new_password2 }}</p>{% endif %}
+            </div>
+            <div class="settings-actions">
+                <button type="submit" class="btn-save">{% if has_password %}Parolni özgartiriş{% else %}Parol örnatiş{% endif %}</button>
+            </div>
+        </form>
+
+        <!-- This device -->
+        <div class="settings-section">
+            <div class="section-title"><i class="fa-solid fa-sliders"></i> Ilova sozlamalari</div>
+            <p class="form-hint section-lead">Bu sozlamalar darhol qöllanadi va şu qurilmada saqlanadi.</p>
+            <div class="toggle-row">
+                <div class="toggle-label">
+                    <h4>Qoronği rejim</h4>
+                    <p>Ilova mavzusini tungi rejimga ötkaziş</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="themeSwitch" onchange="toggleLearnTheme()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <div class="toggle-label">
+                    <h4>Tovuş effektlari</h4>
+                    <p>Darslarda töğri javob berilganda ovozli signal</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="soundSwitch">
+                    <span class="slider"></span>
+                </label>
+            </div>
         </div>
 
+        <!-- Delete account -->
+        <form class="settings-section is-danger" method="post" novalidate id="deleteForm">
+            {% csrf_token %}
+            <input type="hidden" name="form" value="delete">
+            <div class="section-title"><i class="fa-solid fa-triangle-exclamation"></i> Hisobni öçiriş</div>
+            <p class="form-hint section-lead">Akkaunt, XP, tugatilgan darslar va ketma-ket kunlar butunlay öçiriladi. Buni ortga qaytarib bölmaydi.</p>
+            {% if has_password %}
+            <div class="form-group">
+                <label for="deletePassword">Parolingiz</label>
+                <input type="password" id="deletePassword" name="password" class="form-input{% if errors.delete_password %} is-invalid{% endif %}" autocomplete="current-password">
+                {% if errors.delete_password %}<p class="form-error">{{ errors.delete_password }}</p>{% endif %}
+            </div>
+            {% endif %}
+            <label class="confirm-row">
+                <input type="checkbox" name="confirm" value="1"> Ha, hisobimni butunlay öçiring
+            </label>
+            {% if errors.delete_confirm %}<p class="form-error">{{ errors.delete_confirm }}</p>{% endif %}
+            <div class="settings-actions">
+                <button type="submit" class="btn-upload btn-danger-text">Hisobni öçiriş</button>
+            </div>
+        </form>
+    </div>
+
     <script>
-        // Synchronize settings switch block with the global theme stored in localized app storage.
         document.addEventListener('DOMContentLoaded', () => {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            document.getElementById('themeSwitch').checked = isDark;
+            const theme = document.getElementById('themeSwitch');
+            theme.checked = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            // Lessons read this (lesson_alphabet.html, lesson_exam.html)
+            const sound = document.getElementById('soundSwitch');
+            sound.checked = localStorage.getItem('uzsl_sound') !== 'off';
+            sound.addEventListener('change', () => localStorage.setItem('uzsl_sound', sound.checked ? 'on' : 'off'));
+
+            // The current password is asked only when the email changes
+            const email = document.getElementById('email');
+            const group = document.getElementById('emailPasswordGroup');
+            if (group) {
+                const check = () => {
+                    group.hidden = email.value.trim().toLowerCase() === email.dataset.initial.toLowerCase();
+                };
+                email.addEventListener('input', check);
+                if (group.hidden) check();
+            }
+
+            document.getElementById('deleteForm').addEventListener('submit', e => {
+                if (!confirm("Hisobingiz butunlay öçiriladi. Davom etasizmi?")) e.preventDefault();
+            });
         });
     </script>
-    
 {% endblock %}

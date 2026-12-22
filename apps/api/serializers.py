@@ -239,6 +239,12 @@ class StreakDaySerializer(serializers.Serializer):
     is_today = serializers.BooleanField()
 
 
+class HeartsSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    max = serializers.IntegerField()
+    next_in = serializers.IntegerField(allow_null=True, help_text="Keyingi yurakkaça soniya; töla bölsa null")
+
+
 class StreakSerializer(serializers.Serializer):
     current_streak = serializers.IntegerField()
     longest_streak = serializers.IntegerField()
@@ -383,6 +389,7 @@ class ProgressSerializer(serializers.Serializer):
     current_lesson = serializers.CharField(allow_null=True)
     daily = DailySerializer()
     streak = StreakSerializer()
+    hearts = HeartsSerializer()
 
 
 # --------------------------------------------------------------------------

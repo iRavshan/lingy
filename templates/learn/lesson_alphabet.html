@@ -22,6 +22,9 @@
             <div class="progress-container">
                 <div class="progress-bar" id="progressBar"></div>
             </div>
+            <div class="heart-container" title="Barça darslar uçun umumiy yuraklar">
+                <i class="fa-solid fa-heart"></i> <span id="heartCount">5</span>
+            </div>
             <button class="theme-toggle" onclick="toggleTheme()"><i class="fa-solid fa-sun" id="themeIcon"></i></button>
         </div>
 
@@ -56,6 +59,8 @@
             <button class="btn-check active" onclick="quitLesson()">Davom etiş</button>
         </div>
     </div>
+
+    {% include 'partials/no_hearts.html' %}
 
     <script src="{% static 'js/uz.js' %}"></script>
     {% include 'partials/progress.html' %}
@@ -191,7 +196,8 @@
                 icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
                 msg.textContent = "Töğri javob! Ajoyib.";
                 
-                try {
+                // Can be turned off in Settings
+                if (localStorage.getItem('uzsl_sound') !== 'off') try {
                     let correctSound = new Audio("{% static 'sound/correct.mp3' %}");
                     correctSound.volume = 0.5;
                     correctSound.play();
@@ -203,6 +209,7 @@
                 bar.classList.add('wrong');
                 icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
                 msg.textContent = `Notöğri. Töğri javob: ${q.answer}`;
+                document.getElementById('heartCount').textContent = Progress.loseHeart();
                 // Push question to end of array to repeat it
                 questions.push({...q, options: generateOptions(q.answer)});
             }
@@ -212,7 +219,9 @@
         } else {
             // Go to next question
             currentQuestionIndex++;
-            if (currentQuestionIndex >= questions.length) {
+            if (Progress.hearts().count <= 0) {
+                showNoHearts();
+            } else if (currentQuestionIndex >= questions.length) {
                 finishLesson();
             } else {
                 renderQuestion();
@@ -348,6 +357,8 @@
     // Init
     generateQuestions();
     renderQuestion();
+    document.getElementById('heartCount').textContent = Progress.hearts().count;
+    if (Progress.hearts().count <= 0) showNoHearts();
     </script>
 </body>
 </html>

@@ -2,6 +2,7 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from rest_framework.test import APITestCase
 
+from apps.api.progress import compute_xp
 from apps.learn.models import Lesson, LessonCompletion, Letter, Word
 
 PASSWORD = 'Kuchli-parol-2026'
@@ -179,14 +180,13 @@ class CourseTests(ApiTestCase):
         self.auth()
         for key in ['1', '2', '3', '4', '5']:
             self.client.post(f'/api/v1/lessons/{key}/complete/', {'correct': 1, 'total': 1}, format='json')
-        failed = self.client.post('/api/v1/lessons/cp1/complete/',
-                                  {'correct': 12, 'total': 15, 'mistakes': 3}, format='json').json()
-        self.assertFalse(failed['passed'])
-        self.assertEqual(failed['xp_earned'], 0)
-        passed = self.client.post('/api/v1/lessons/cp1/complete/',
-                                  {'correct': 14, 'total': 15, 'mistakes': 1}, format='json').json()
-        self.assertTrue(passed['passed'])
-        self.assertEqual(passed['xp_earned'], 20)  # 3 hearts → 30, 2 hearts left → 20
+        # Failing is decided by the shared hearts; mistakes only lower the XP
+        res = self.client.post('/api/v1/lessons/cp1/complete/',
+                               {'correct': 11, 'total': 15, 'mistakes': 4}, format='json').json()
+        self.assertTrue(res['passed'])
+        self.assertEqual(res['xp_earned'], 10)  # 30 → 20 → 10, never less than a third
+        self.assertEqual(compute_xp(Lesson.objects.get(key='cp1'), 1), (True, 20))
+        self.assertEqual(compute_xp(Lesson.objects.get(key='cp3'), 2), (True, 30))
 
     def test_invalid_completion_payload(self):
         self.auth()
@@ -237,6 +237,105 @@ class ProgressSyncTests(ApiTestCase):
         self.assertContains(web.get('/learn/'), '"total_xp": 10, "completed": ["1"], "daily_done": 1, "daily_target": 3')
         self.assertContains(web.get('/user/profile/'), '1 / 17')
         self.assertNotContains(self.client_class().get('/learn/'), 'progress-data')
+
+
+class HeartTests(ApiTestCase):
+    def test_hearts_are_lost_and_come_back(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        from apps.api.hearts import MAX_HEARTS, REFILL_EVERY
+        from apps.users.models import UserProfile
+
+        self.auth()
+        self.assertEqual(self.client.get('/api/v1/me/hearts/').json(), {'count': MAX_HEARTS, 'max': MAX_HEARTS, 'next_in': None})
+        for left in range(MAX_HEARTS - 1, -1, -1):
+            data = self.client.post('/api/v1/me/hearts/lose/').json()
+            self.assertEqual(data['count'], left)
+        self.assertEqual(self.client.post('/api/v1/me/hearts/lose/').json()['count'], 0)  # never below zero
+        self.assertLessEqual(data['next_in'], REFILL_EVERY.total_seconds())
+
+        # Two refill periods later two hearts are back, and the clock keeps running for the third
+        UserProfile.objects.update(hearts_updated_at=timezone.now() - 2 * REFILL_EVERY - timedelta(minutes=5))
+        data = self.client.get('/api/v1/me/progress/').json()['hearts']
+        self.assertEqual(data['count'], 2)
+        self.assertAlmostEqual(data['next_in'], (REFILL_EVERY - timedelta(minutes=5)).total_seconds(), delta=5)
+
+        UserProfile.objects.update(hearts_updated_at=timezone.now() - 10 * REFILL_EVERY)
+        self.assertEqual(self.client.get('/api/v1/me/hearts/').json()['count'], MAX_HEARTS)
+
+    def test_hearts_require_login(self):
+        self.assertEqual(self.client.post('/api/v1/me/hearts/lose/').status_code, 401)
+
+
+class SettingsPageTests(ApiTestCase):
+    """The website's settings page (session login, plain HTML forms)."""
+    def setUp(self):
+        super().setUp()
+        self.register('ali@example.com')
+        self.user = User.objects.get()
+        self.web = self.client_class()
+        self.web.force_login(self.user)
+
+    def post(self, **data):
+        return self.web.post('/user/settings/', data)
+
+    def test_page_shows_real_data(self):
+        html = self.web.get('/user/settings/').content.decode()
+        self.assertIn('value="ali@example.com"', html)
+        self.assertNotIn('Sardorbek', html)
+
+    def test_save_name_and_goal(self):
+        res = self.post(form='profile', full_name='  Ali   Valiyev ', email='ali@example.com', daily_goal='serious')
+        self.assertRedirects(res, '/user/settings/', fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.first_name, self.user.last_name), ('Ali', 'Valiyev'))
+        self.assertEqual(self.user.profile.daily_goal, 'serious')
+        self.assertContains(self.web.get('/learn/'), '"daily_target": 5')
+
+    def test_email_change_needs_password_and_moves_login(self):
+        res = self.post(form='profile', full_name='Ali', email='new@example.com', daily_goal='regular')
+        self.assertContains(res, 'joriy parolni kiriting')
+        self.post(form='profile', full_name='Ali', email='new@example.com', daily_goal='regular', current_password=PASSWORD)
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.email, self.user.username), ('new@example.com', 'new@example.com'))
+        res = self.client.post('/api/v1/auth/login/', {'email': 'new@example.com', 'password': PASSWORD}, format='json')
+        self.assertEqual(res.status_code, 200)
+
+    def test_email_must_be_free(self):
+        User.objects.create_user(username='taken@example.com', email='taken@example.com', password='x')
+        res = self.post(form='profile', full_name='Ali', email='TAKEN@example.com', current_password=PASSWORD)
+        self.assertContains(res, 'boşqa akkauntga tegişli')
+
+    def test_password_change_keeps_session(self):
+        res = self.post(form='password', current_password='wrong', new_password='Yangi-parol-2027', new_password2='Yangi-parol-2027')
+        self.assertContains(res, 'Joriy parol notöğri')
+        res = self.post(form='password', current_password=PASSWORD, new_password='Yangi-parol-2027', new_password2='boshqa')
+        self.assertContains(res, 'bir xil emas')
+        self.post(form='password', current_password=PASSWORD, new_password='Yangi-parol-2027', new_password2='Yangi-parol-2027')
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('Yangi-parol-2027'))
+        self.assertEqual(self.web.get('/user/settings/').status_code, 200)  # still signed in
+
+    def test_account_without_email(self):
+        tg = User.objects.create_user(username='tg_42', first_name='Vali')
+        tg.set_unusable_password(); tg.save()
+        web = self.client_class(); web.force_login(tg)
+        web.post('/user/settings/', {'form': 'profile', 'full_name': 'Vali Aliyev', 'email': ''})
+        tg.refresh_from_db()
+        self.assertEqual(tg.last_name, 'Aliyev')
+        res = web.post('/user/settings/', {'form': 'password', 'new_password': 'Yangi-parol-2027', 'new_password2': 'Yangi-parol-2027'})
+        self.assertContains(res, 'Avval yuqorida elektron poçtangizni saqlang')
+        web.post('/user/settings/', {'form': 'profile', 'full_name': 'Vali', 'email': 'vali@example.com'})
+        web.post('/user/settings/', {'form': 'password', 'new_password': 'Yangi-parol-2027', 'new_password2': 'Yangi-parol-2027'})
+        res = self.client.post('/api/v1/auth/login/', {'email': 'vali@example.com', 'password': 'Yangi-parol-2027'}, format='json')
+        self.assertEqual(res.status_code, 200)
+
+    def test_delete_account(self):
+        self.assertContains(self.post(form='delete', password='wrong', confirm='1'), 'Parol notöğri')
+        self.assertContains(self.post(form='delete', password=PASSWORD), 'tasdiqlang')
+        self.assertRedirects(self.post(form='delete', password=PASSWORD, confirm='1'), '/', fetch_redirect_response=False)
+        self.assertFalse(User.objects.exists())
 
 
 class TranslateTests(ApiTestCase):
