@@ -551,7 +551,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     position: absolute;
     z-index: 0;
     width: var(--scene-w);
-    aspect-ratio: 680 / 610;
+    aspect-ratio: 480 / 431;
     pointer-events: none;
     user-select: none;
     transform: translateY(-50%);

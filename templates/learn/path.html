@@ -108,12 +108,12 @@ window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }
 // Little scenes beside the road, in the empty side of the zigzag: [row, scene, side].
 // A scene plays once its lesson is done; ahead of the learner it waits, still and grey.
 const sceneSrc = {
-    baliq: ["{% static 'img/path-scenes/baliq.svg' %}", "{% static 'img/path-scenes/still/baliq.svg' %}"],
-    top: ["{% static 'img/path-scenes/top.svg' %}", "{% static 'img/path-scenes/still/top.svg' %}"],
-    rasm: ["{% static 'img/path-scenes/rasm.svg' %}", "{% static 'img/path-scenes/still/rasm.svg' %}"],
-    gul: ["{% static 'img/path-scenes/gul.svg' %}", "{% static 'img/path-scenes/still/gul.svg' %}"],
-    velosiped: ["{% static 'img/path-scenes/velosiped.svg' %}", "{% static 'img/path-scenes/still/velosiped.svg' %}"],
-    varrak: ["{% static 'img/path-scenes/varrak.svg' %}", "{% static 'img/path-scenes/still/varrak.svg' %}"]
+    baliq: ["{% static 'img/path-scenes/baliq.webp' %}", "{% static 'img/path-scenes/still/baliq.webp' %}"],
+    top: ["{% static 'img/path-scenes/top.webp' %}", "{% static 'img/path-scenes/still/top.webp' %}"],
+    rasm: ["{% static 'img/path-scenes/rasm.webp' %}", "{% static 'img/path-scenes/still/rasm.webp' %}"],
+    gul: ["{% static 'img/path-scenes/gul.webp' %}", "{% static 'img/path-scenes/still/gul.webp' %}"],
+    velosiped: ["{% static 'img/path-scenes/velosiped.webp' %}", "{% static 'img/path-scenes/still/velosiped.webp' %}"],
+    varrak: ["{% static 'img/path-scenes/varrak.webp' %}", "{% static 'img/path-scenes/still/varrak.webp' %}"]
 };
 const scenes = [[1, 'baliq', 'left'], [3, 'top', 'right'], [7, 'rasm', 'left'], [9, 'gul', 'right'], [13, 'velosiped', 'left'], [15, 'varrak', 'right']];
 
@@ -218,6 +218,7 @@ function renderPath() {
             img.src = sceneSrc[name][done ? 0 : 1];
             img.alt = '';
             img.decoding = 'async';
+            img.loading = 'lazy';
             img.style.top = `calc(var(--path-top) + ${rowHeight * (row + 0.5)}px)`;
             pathWrap.appendChild(img);
         });
