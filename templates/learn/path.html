@@ -105,6 +105,18 @@ window.addEventListener('DOMContentLoaded', () => {
 // The browser's Back button may restore this page as it was before the lesson
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
+// Little scenes beside the road, in the empty side of the zigzag: [row, scene, side].
+// A scene plays once its lesson is done; ahead of the learner it waits, still and grey.
+const sceneSrc = {
+    baliq: ["{% static 'img/path-scenes/baliq.svg' %}", "{% static 'img/path-scenes/still/baliq.svg' %}"],
+    top: ["{% static 'img/path-scenes/top.svg' %}", "{% static 'img/path-scenes/still/top.svg' %}"],
+    rasm: ["{% static 'img/path-scenes/rasm.svg' %}", "{% static 'img/path-scenes/still/rasm.svg' %}"],
+    gul: ["{% static 'img/path-scenes/gul.svg' %}", "{% static 'img/path-scenes/still/gul.svg' %}"],
+    velosiped: ["{% static 'img/path-scenes/velosiped.svg' %}", "{% static 'img/path-scenes/still/velosiped.svg' %}"],
+    varrak: ["{% static 'img/path-scenes/varrak.svg' %}", "{% static 'img/path-scenes/still/varrak.svg' %}"]
+};
+const scenes = [[1, 'baliq', 'left'], [3, 'top', 'right'], [7, 'rasm', 'left'], [9, 'gul', 'right'], [13, 'velosiped', 'left'], [15, 'varrak', 'right']];
+
 // Zigzag pattern
 const zigzag = ['center', 'right', 'center', 'left', 'center', 'right'];
 
@@ -187,16 +199,27 @@ function renderPath() {
             node.className = nodeClass;
             node.setAttribute('aria-label', lesson.title);
             node.onclick = () => openPopup(lesson);
-            const xpIcon = lesson.status === 'completed' ? 'fa-circle-check' : 'fa-bolt';
             node.innerHTML = `
                 <span class="node-shine"></span>
                 ${iconHTML}
                 ${lesson.status === 'current' ? `<span class="node-tip">${doneCount ? 'Davom etiş' : 'Boşlaş'}</span>` : ''}
-                <span class="node-label"><b>${lesson.title}</b><span class="node-xp"><i class="fa-solid ${xpIcon}"></i> ${lesson.xp} XP</span></span>
             `;
 
             row.appendChild(node);
             pathWrap.appendChild(row);
+        });
+
+        scenes.forEach(([row, name, side]) => {
+            const lesson = unit.lessons[row];
+            if (!lesson) return;
+            const done = lesson.status === 'completed';
+            const img = document.createElement('img');
+            img.className = `path-scene side-${side}${done ? '' : ' is-still'}`;
+            img.src = sceneSrc[name][done ? 0 : 1];
+            img.alt = '';
+            img.decoding = 'async';
+            img.style.top = `calc(var(--path-top) + ${rowHeight * (row + 0.5)}px)`;
+            pathWrap.appendChild(img);
         });
 
         unitSection.appendChild(pathWrap);
