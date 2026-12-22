@@ -65,12 +65,12 @@
                         <img class="nav-pic" src="{% static 'img/nav/more.svg' %}" alt=""> Köproq
                     </a>
                     <div class="more-dropdown">
-                        <a href="#"><i class="fa-solid fa-graduation-cap"></i> Remu Academy</a>
+                        <a href="#"><img class="menu-pic" src="{% static 'img/menu/academy.svg' %}" alt=""> Remu Academy</a>
                         <div class="dropdown-divider"></div>
-                        <button type="button" class="theme-switch-item" onclick="toggleLearnTheme()"><i class="fa-solid fa-moon"></i> <span>Qoronği rejim</span></button>
-                        <a href="{% url 'settings' %}"><i class="fa-solid fa-gear"></i> Sozlamalar</a>
-                        <a href="{% url 'contact' %}"><i class="fa-solid fa-circle-question"></i> Yordam</a>
-                        <a href="{% url 'logout' %}" class="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Çiqiş</a>
+                        <button type="button" class="theme-switch-item" onclick="toggleLearnTheme()"><img class="menu-pic is-sun" src="{% static 'img/menu/sun.svg' %}" alt=""><img class="menu-pic is-moon" src="{% static 'img/menu/moon.svg' %}" alt=""> <span>Qoronği rejim</span></button>
+                        <a href="{% url 'settings' %}"><img class="menu-pic" src="{% static 'img/menu/settings.svg' %}" alt=""> Sozlamalar</a>
+                        <a href="{% url 'contact' %}"><img class="menu-pic" src="{% static 'img/menu/help.svg' %}" alt=""> Yordam</a>
+                        <a href="{% url 'logout' %}" class="logout-btn"><img class="menu-pic" src="{% static 'img/menu/logout.svg' %}" alt=""> Çiqiş</a>
                     </div>
                 </div>
             </div>

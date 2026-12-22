@@ -243,6 +243,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 }
 .more-dropdown a:hover, .theme-switch-item:hover { background: var(--primary-light); color: var(--primary); }
 .more-dropdown i { width: 18px; text-align: center; }
+.menu-pic { flex: none; width: 26px; height: 26px; }
+[data-theme="dark"] .menu-pic.is-moon, [data-theme="light"] .menu-pic.is-sun { display: none; }
 .theme-switch-item { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
 .more-dropdown a.logout-btn { color: var(--danger); }
 .more-dropdown a.logout-btn:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
