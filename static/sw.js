@@ -1,123 +1,70 @@
-// Remu Service Worker v2.0
-const CACHE_NAME = 'remu-v15';
+// Remu Service Worker v3
+// Pages, CSS, JS and pictures always come from the network first, so a new version shows
+// on a normal reload; the cache is only a fallback for offline use. Big media (videos,
+// sounds, models) and hashed files (whose URL changes with their content) stay cache-first.
+const CACHE_NAME = 'remu-v17';
 const OFFLINE_URL = '/';
 
-// Assets to pre-cache on install
 const PRECACHE_ASSETS = [
   '/',
-  '/static/css/theme.css',
-  '/static/css/style.css',
-  '/static/css/learn.css',
-  '/static/css/lesson.css',
-  '/static/css/translator.css',
-  '/static/js/uz.js',
-  '/static/js/progress.js',
-  '/static/js/script.js',
   '/static/img/logo.png',
   '/static/img/favicon/android-chrome-192x192.png',
   '/static/img/favicon/android-chrome-512x512.png',
 ];
 
-// Install: pre-cache core assets
+// learn.3f2a9c1b7e4d.css: collectstatic puts a 12-character content hash in the name
+const HASHED = /\.[0-9a-f]{12}\.[a-z0-9]+$/i;
+const HEAVY = /\.(mp4|webm|mov|mp3|wav|ogg|m4a|task|tflite|bin|onnx|wasm|data)$/i;
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
-    })
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS)));
   self.skipWaiting();
 });
 
-// Activate: clean old caches
+// Drop every older cache, including the CSS/JS kept by earlier versions
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      );
-    })
+    caches.keys()
+      .then((names) => Promise.all(names.filter((n) => n !== CACHE_NAME).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch: network-first for pages, cache-first for media, stale-while-revalidate for CSS/JS
+function store(request, response) {
+  if (response.ok && response.status === 200 && !response.redirected) {
+    const clone = response.clone();
+    caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+  }
+  return response;
+}
+
+function networkFirst(request, fallback) {
+  return fetch(request)
+    .then((response) => store(request, response))
+    .catch(() => caches.match(request).then((cached) => cached || (fallback && caches.match(fallback))));
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-
-  // Skip non-GET requests
   if (request.method !== 'GET') return;
-
-  // Skip external requests (CDN fonts, icons, etc.)
-  if (!request.url.startsWith(self.location.origin)) return;
+  if (!request.url.startsWith(self.location.origin)) return;  // CDN fonts and icons
 
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin/')) return;
 
-  // Media (images, videos, model files): cache-first, they rarely change.
-  // Range requests (video seeking) go straight to the network.
-  if (url.pathname.startsWith('/static/') && !/\.(css|js)$/.test(url.pathname)) {
-    if (request.headers.has('range')) return;
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response.ok && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        });
-      })
-    );
-    return;
-  }
-
-  // CSS / JS: stale-while-revalidate, so design updates reach users on the next visit
   if (url.pathname.startsWith('/static/')) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const fresh = fetch(request).then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        }).catch(() => cached);
-        return cached || fresh;
-      })
-    );
+    if (request.headers.has('range')) return;  // video seeking goes straight to the network
+    if (HASHED.test(url.pathname) || HEAVY.test(url.pathname)) {
+      event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((r) => store(request, r))));
+    } else {
+      event.respondWith(networkFirst(request));
+    }
     return;
   }
 
-  // HTML pages: network-first with offline fallback
+  // HTML pages; the signed-in area is never stored
   if (request.headers.get('Accept')?.includes('text/html')) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          // Only cache successful public pages (never redirects, errors or the auth area)
-          if (response.ok && !response.redirected && !url.pathname.startsWith('/user/')) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)))
-    );
-    return;
+    if (url.pathname.startsWith('/user/')) return;
+    event.respondWith(networkFirst(request, OFFLINE_URL));
   }
-
-  // Everything else: stale-while-revalidate
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request).then((response) => {
-        if (response.ok) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      });
-      return cached || fetchPromise;
-    })
-  );
 });

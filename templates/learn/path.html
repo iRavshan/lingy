@@ -327,7 +327,21 @@ renderPath();
         <div class="stat-item stat-bolt" title="Yiğilgan tajriba (XP)">
             <i class="fa-solid fa-bolt"></i> <span id="gemCountDesktop">0 XP</span>
         </div>
-        <div class="stat-item stat-heart js-hearts" title="Barça darslar uçun umumiy yuraklar"><i class="fa-solid fa-heart"></i> <span>5</span></div>
+        <div class="streak-wrapper heart-wrapper">
+            <div class="stat-item stat-heart js-hearts"><i class="fa-solid fa-heart"></i> <span>5</span></div>
+            <div class="streak-panel heart-panel">
+                <div class="streak-panel-top">
+                    <div class="streak-top-icon"><i class="fa-solid fa-heart"></i></div>
+                    <div class="streak-days-text"><span id="heartCount">5</span> / <span id="heartMax">5</span></div>
+                    <div class="streak-title-text">yurak qoldi</div>
+                </div>
+                <div class="streak-panel-bottom">
+                    <div class="heart-row" id="heartRow"></div>
+                    <div class="heart-timer" id="heartTimer"></div>
+                    <div class="streak-message">Har bir xato javob bitta yurak oladi. Yuraklar barça darslar uçun umumiy, har 30 daqiqada bittadan tiklanadi.</div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Course Progress Card -->
@@ -360,24 +374,41 @@ renderPath();
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const streakWrapper = document.querySelector('.streak-wrapper');
-    if (streakWrapper) {
-        const statFire = streakWrapper.querySelector('.stat-fire');
-        if (statFire) {
-            statFire.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                streakWrapper.classList.toggle('active');
-            });
-        }
-        
-        // Clicks outside disappear the widget
-        document.addEventListener('click', (e) => {
-            if (!streakWrapper.contains(e.target)) {
-                streakWrapper.classList.remove('active');
-            }
+    // Streak and heart panels open on hover, or on a click (touch screens)
+    document.querySelectorAll('.panel-stats .streak-wrapper').forEach((wrapper) => {
+        wrapper.querySelector('.stat-item').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            document.querySelectorAll('.panel-stats .streak-wrapper').forEach((w) => { if (w !== wrapper) w.classList.remove('active'); });
+            wrapper.classList.toggle('active');
         });
-    }
+        document.addEventListener('click', (e) => {
+            if (!wrapper.contains(e.target)) wrapper.classList.remove('active');
+        });
+    });
+
+    // Heart panel: hearts left and a live countdown to the next one
+    const row = document.getElementById('heartRow');
+    if (!row) return;
+    const timer = document.getElementById('heartTimer');
+    const two = (n) => String(n).padStart(2, '0');
+    const showHeartPanel = () => {
+        const { count, max, nextIn } = Progress.hearts();
+        document.getElementById('heartCount').textContent = count;
+        document.getElementById('heartMax').textContent = max;
+        row.innerHTML = Array.from({ length: max }, (_, i) =>
+            `<i class="fa-solid fa-heart${i < count ? ' is-full' : ''}"></i>`).join('');
+        if (nextIn === null) {
+            timer.innerHTML = '<i class="fa-solid fa-circle-check"></i> Yuraklar töla';
+            timer.classList.add('is-full');
+        } else {
+            const sec = Math.ceil(nextIn / 1000);
+            timer.innerHTML = `<i class="fa-regular fa-clock"></i> Keyingi yurak: <b>${two(Math.floor(sec / 60))}:${two(sec % 60)}</b>`;
+            timer.classList.remove('is-full');
+        }
+    };
+    showHeartPanel();
+    setInterval(showHeartPanel, 1000);
 });
 </script>
 {% endblock %}

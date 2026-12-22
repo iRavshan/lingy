@@ -652,6 +652,16 @@ button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 .streak-day.is-done .day-name { color: #ff8a3d; font-weight: 800; }
 .streak-day .day-circle { width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--text-muted) 20%, transparent); }
 .streak-day .day-circle.active { display: grid; place-items: center; background: #ff8a3d; color: #fff; font-size: 0.78rem; }
+/* Heart popover: same card, red accents; opens to the left as it is the last item */
+.heart-panel { left: auto; right: 0; }
+.heart-panel .streak-panel-top { background: radial-gradient(circle at 50% 0%, rgba(255, 90, 110, 0.2), transparent 75%); }
+.heart-panel .streak-top-icon { color: #ff5a6e; }
+.heart-row { display: flex; justify-content: center; gap: 8px; font-size: 1.45rem; }
+.heart-row i { color: color-mix(in srgb, var(--text-muted) 28%, transparent); }
+.heart-row i.is-full { color: #ff5a6e; filter: drop-shadow(0 3px 5px rgba(255, 90, 110, 0.35)); }
+.heart-timer { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+.heart-timer b { color: var(--text-main); font-family: var(--font-heading); font-variant-numeric: tabular-nums; }
+.heart-timer.is-full { color: var(--secondary); }
 .streak-message { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.88rem; text-align: center; }
 
 /* ---------- Popups ---------- */

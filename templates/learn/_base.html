@@ -131,7 +131,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
+                navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
                     .then(reg => console.log('SW registered:', reg.scope))
                     .catch(err => console.log('SW registration failed:', err));
             });
@@ -150,7 +150,7 @@
                 var h = Progress.hearts();
                 document.querySelectorAll('.js-hearts').forEach(function (el) {
                     el.querySelector('span').textContent = h.count;
-                    el.title = 'Barça darslar uçun umumiy yuraklar. ' + Progress.nextHeartText();
+                    if (!el.closest('.heart-wrapper')) el.title = 'Barça darslar uçun umumiy yuraklar. ' + Progress.nextHeartText();
                     el.classList.toggle('is-empty', h.count === 0);
                 });
             };

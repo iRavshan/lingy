@@ -36,7 +36,9 @@
 
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { overflow-x: clip; }
         body {
+            overflow-x: clip; /* the blurred blobs must not make the page scroll sideways */
             font-family: var(--font-body);
             background: var(--bg-main);
             color: var(--text-main);
@@ -294,8 +296,9 @@
             </div>
             <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 15px; margin-top: 5px;">Röyxatdan ötiş orqali siz bizning <a href="{% url 'terms' %}" style="color: var(--primary); text-decoration: none;">foydalaniş şartlari</a> va <a href="{% url 'privacy' %}" style="color: var(--primary); text-decoration: none;">maxfiylik siyosatiga</a> rozilik bildirasiz.</p>
 
-            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
-                <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light" data-callback="onTurnstileSuccess"></div>
+            <div style="margin-bottom: 16px;">
+                <!-- flexible: as wide as the inputs above -->
+                <div class="cf-turnstile" style="width: 100%;" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light" data-size="flexible" data-callback="onTurnstileSuccess"></div>
             </div>
 
             <button type="submit" class="btn-submit" id="submitBtn" disabled style="opacity: 0.5; cursor: not-allowed;">Röyxatdan ötiş</button>
