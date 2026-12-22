@@ -41,18 +41,15 @@
 
             <fieldset class="avatar-picker status-picker">
                 <legend>Status</legend>
-                <p class="form-hint status-lead">Avataringizning yuqori burçagida çiqib turadi.</p>
                 <div class="status-grid">
-                    <label class="status-option">
-                        <input type="radio" name="status" value=""{% if not status %} checked{% endif %} data-src="">
+                    <label class="status-option" title="Statussiz">
+                        <input type="radio" name="status" value=""{% if not status %} checked{% endif %} data-src="" aria-label="Statussiz">
                         <span class="status-pic is-none"><i class="fa-solid fa-ban" aria-hidden="true"></i></span>
-                        <span class="status-name">Statussiz</span>
                     </label>
                     {% for key, label, src in statuses %}
-                    <label class="status-option">
-                        <input type="radio" name="status" value="{{ key }}"{% if key == status %} checked{% endif %} data-src="{{ src }}">
+                    <label class="status-option" title="{{ label }}">
+                        <input type="radio" name="status" value="{{ key }}"{% if key == status %} checked{% endif %} data-src="{{ src }}" aria-label="{{ label }}">
                         <span class="status-pic"><img src="{{ src }}" alt="" width="34" height="34" loading="lazy"></span>
-                        <span class="status-name">{{ label }}</span>
                     </label>
                     {% endfor %}
                 </div>

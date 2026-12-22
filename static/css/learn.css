@@ -185,16 +185,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 }
 .sidebar-menu i { width: 22px; text-align: center; font-size: 1.05rem; }
 /* Colour pictures instead of icons */
-.nav-pic { flex: none; width: 30px; height: 30px; margin: -4px; transition: transform 0.35s var(--ease-spring); }
-.sidebar-menu > a:hover .nav-pic, .more-menu-wrapper:hover > a .nav-pic { transform: translateY(-2px) rotate(-6deg) scale(1.1); }
-.sidebar-menu > a.active .nav-pic { transform: scale(1.08); filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--primary) 35%, transparent)); }
+.nav-pic { flex: none; width: 30px; height: 30px; margin: -4px; }
+.sidebar-menu > a.active .nav-pic { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--primary) 35%, transparent)); }
 .nav-tab .nav-pic { width: 26px; height: 26px; margin: -3px 0 -2px; }
-.nav-tab.active .nav-pic { transform: translateY(-1px) scale(1.1); }
 .nav-avatar-wrap { position: relative; display: inline-flex; flex: none; }
 .nav-status { position: absolute; top: -9px; right: -10px; width: 17px; height: 17px; padding: 1.5px; border-radius: 50%; background: var(--bg-card); box-shadow: 0 0 0 1.5px var(--border-color), 0 2px 5px rgba(0, 0, 0, 0.15); }
 /* The person's avatar stands in for the Profil icon */
-.nav-avatar { flex: none; width: 28px; height: 28px; margin: -3px -3px; border-radius: 9px; box-shadow: 0 0 0 2px var(--bg-card); transition: transform 0.3s var(--ease-spring); }
-.sidebar-menu > a:hover .nav-avatar { transform: rotate(-6deg) scale(1.08); }
+.nav-avatar { flex: none; width: 28px; height: 28px; margin: -3px -3px; border-radius: 9px; box-shadow: 0 0 0 2px var(--bg-card); }
 .sidebar-menu > a.active .nav-avatar { box-shadow: 0 0 0 2px var(--primary); }
 .nav-tab .nav-avatar { width: 24px; height: 24px; margin: -3px 0 -2px; border-radius: 8px; }
 .nav-tab.active .nav-avatar { box-shadow: 0 0 0 2px var(--primary); }
@@ -415,12 +412,12 @@ button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     position: relative;
     max-width: 700px;
     margin: 0 auto;
-    padding: 46px 20px 60px;
+    padding: 16px 20px 60px;
 }
 [data-theme="light"] .path-container { --road: color-mix(in srgb, var(--text-muted) 11%, transparent); }
 
 /* The road: a wide soft band with a dashed lane; the finished part glows */
-.path-line { position: absolute; top: 46px; left: 50%; width: 300px; margin-left: -150px; pointer-events: none; overflow: visible; }
+.path-line { position: absolute; top: 16px; left: 50%; width: 300px; margin-left: -150px; pointer-events: none; overflow: visible; }
 .path-line path { fill: none; stroke-linecap: round; }
 .path-line .road { stroke: var(--road); stroke-width: 34; }
 .path-line .lane { stroke: var(--lane); stroke-width: 2.5; stroke-dasharray: 9 13; }
@@ -1063,18 +1060,14 @@ input:focus-visible + :is(.toggle-slider, .slider) { outline: 2px solid var(--pr
 .avatar-wrap.is-small .avatar-status { top: -9px; right: -11px; width: 34px; height: 34px; border-width: 2px; animation-delay: 0s; }
 .avatar-wrap.is-small .avatar-status img { width: 22px; height: 22px; }
 @keyframes avatar-status-pop { from { transform: scale(0) rotate(-30deg); } }
-.status-lead { margin: -8px 0 12px; }
-.status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.status-option { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-main); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, transform 0.3s var(--ease-spring); }
-.status-option:hover { transform: translateY(-2px); }
+.status-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.status-option { position: relative; display: block; border-radius: 50%; cursor: pointer; }
 .status-option input { position: absolute; opacity: 0; pointer-events: none; }
-.status-option:has(input:checked) { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
-.status-option:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--primary); }
-.status-pic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--bg-card); box-shadow: inset 0 0 0 1px var(--border-color); }
-.status-pic img { width: 28px; height: 28px; }
-.status-pic.is-none { color: var(--text-muted); font-size: 1.1rem; }
-.status-name { font-size: 0.86rem; font-weight: 600; line-height: 1.25; }
-.status-option:has(input:checked) .status-name { color: var(--primary); }
+.status-pic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--bg-main); box-shadow: inset 0 0 0 1px var(--border-color); transition: box-shadow 0.2s; }
+.status-pic img { width: 36px; height: 36px; }
+.status-pic.is-none { color: var(--text-muted); font-size: 1.3rem; }
+.status-option input:checked + .status-pic { box-shadow: 0 0 0 3px var(--primary), var(--shadow-glow); }
+.status-option input:focus-visible + .status-pic { box-shadow: 0 0 0 3px var(--primary), 0 0 0 6px var(--primary-light); }
 .profile-details h1 { overflow-wrap: anywhere; font-family: var(--font-heading); font-size: 1.9rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; }
 .profile-details p { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.94rem; }
 .profile-header .btn-edit { flex: none; }
