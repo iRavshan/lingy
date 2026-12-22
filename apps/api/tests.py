@@ -293,6 +293,18 @@ class SettingsPageTests(ApiTestCase):
         self.assertEqual(self.user.profile.daily_goal, 'serious')
         self.assertContains(self.web.get('/learn/'), '"daily_target": 5')
 
+    def test_choose_avatar(self):
+        from apps.users.models import UserProfile
+        default = self.web.get('/user/profile/').content.decode()
+        self.assertIn('img/avatars/', default)  # a picture before anything is chosen
+        self.post(form='profile', full_name='Ali', email='ali@example.com', avatar='bobo')
+        self.assertEqual(UserProfile.objects.get(user=self.user).avatar, 'bobo')
+        self.assertContains(self.web.get('/user/profile/'), 'img/avatars/bobo.svg')
+        self.assertContains(self.web.get('/learn/'), 'class="nav-avatar" src="/static/img/avatars/bobo.svg"')
+        res = self.post(form='profile', full_name='Ali', email='ali@example.com', avatar='../x')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(UserProfile.objects.get(user=self.user).avatar, 'bobo')
+
     def test_email_change_needs_password_and_moves_login(self):
         res = self.post(form='profile', full_name='Ali', email='new@example.com', daily_goal='regular')
         self.assertContains(res, 'joriy parolni kiriting')

@@ -24,7 +24,14 @@ def progress_context(request):
             'hearts': hearts_data(profile),
         })
 
-    return {'learn_progress': learn_progress}
+    def user_avatar():  # picture for the sidebar's Profil item
+        from .avatars import avatar_key, avatar_url
+
+        user = request.user
+        profile = UserProfile.objects.filter(user=user).first() if user.is_authenticated else None
+        return avatar_url(avatar_key(user, profile))
+
+    return {'learn_progress': learn_progress, 'user_avatar': user_avatar}
 
 
 def streak_context(request):

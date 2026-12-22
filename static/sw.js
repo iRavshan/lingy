@@ -1,5 +1,5 @@
 // Remu Service Worker v2.0
-const CACHE_NAME = 'remu-v8';
+const CACHE_NAME = 'remu-v10';
 const OFFLINE_URL = '/';
 
 // Assets to pre-cache on install

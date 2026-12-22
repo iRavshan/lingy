@@ -58,7 +58,7 @@
                     <i class="fa-solid fa-book"></i> Luğat
                 </a>
                 <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                    <i class="fa-solid fa-user"></i> Profil
+                    <img class="nav-avatar" src="{{ user_avatar }}" alt=""> Profil
                 </a>
                 <div class="more-menu-wrapper">
                     <a href="#">
@@ -119,7 +119,7 @@
                     <span>Luğat</span>
                 </a>
                 <a href="{% url 'profile' %}" class="nav-tab {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                    <i class="fa-solid fa-user"></i>
+                    <img class="nav-avatar" src="{{ user_avatar }}" alt="">
                     <span>Profil</span>
                 </a>
             </div>

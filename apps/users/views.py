@@ -11,6 +11,7 @@ from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
+from .avatars import AVATARS, avatar_key, avatar_url
 from .models import UserProfile
 from .turnstile import verify_turnstile
 import json
@@ -242,6 +243,7 @@ def _save_profile(request, user, profile):
     full_name = ' '.join((request.POST.get('full_name') or '').split())
     email = (request.POST.get('email') or '').strip().lower()
     goal = request.POST.get('daily_goal') or ''
+    avatar = request.POST.get('avatar') or ''
     errors = {}
 
     if not full_name:
@@ -264,6 +266,8 @@ def _save_profile(request, user, profile):
             errors['current_password'] = "Poçtani özgartiriş uçun joriy parolni kiriting."
     if goal and goal not in dict(UserProfile.GOAL_CHOICES):
         errors['daily_goal'] = "Notöğri tanlov."
+    if avatar and avatar not in AVATARS:
+        errors['avatar'] = "Notöğri tanlov."
     if errors:
         return errors
 
@@ -276,9 +280,15 @@ def _save_profile(request, user, profile):
             user.username = email
         user.email = email
     user.save()
+    fields = []
     if goal:
         profile.daily_goal = goal
-        profile.save(update_fields=['daily_goal'])
+        fields.append('daily_goal')
+    if avatar:
+        profile.avatar = avatar
+        fields.append('avatar')
+    if fields:
+        profile.save(update_fields=fields)
     return {}
 
 
@@ -347,6 +357,8 @@ def settings_view(request):
         'email': request.POST.get('email', user.email) if form == 'profile' else user.email,
         'daily_goal': (request.POST.get('daily_goal') if form == 'profile' else None) or profile.daily_goal or 'regular',
         'goals': goals,
+        'avatars': [(key, avatar_url(key)) for key in AVATARS],
+        'avatar': (request.POST.get('avatar') if form == 'profile' else None) or avatar_key(user, profile),
         'default_target': DEFAULT_DAILY_TARGET,
         'has_password': user.has_usable_password(),
     })
@@ -362,6 +374,7 @@ def profile_view(request):
     done = completions.count()
     return render(request, 'users/profile.html', {
         'profile': profile,
+        'avatar_src': avatar_url(avatar_key(request.user, profile)),
         'lessons_done': done,
         'lessons_total': total,
         'first_completion': completions.order_by('completed_at').first(),
