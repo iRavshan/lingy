@@ -50,7 +50,7 @@
 
                 <div class="section-title section-title-row">
                     <span>Yutuqlar</span>
-                    <a class="section-link" href="{% url 'achievements' %}">Barçasi ({{ earned_count }}/{{ achievement_total }}) <i class="fa-solid fa-arrow-right"></i></a>
+                    <a class="section-link" href="{% url 'achievements' %}">Barçasi <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
                 <div class="achievements-list">
                     {% for a in achievements %}{% include 'users/_achievement.html' with a=a %}{% endfor %}

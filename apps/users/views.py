@@ -460,8 +460,6 @@ def profile_view(request):
         'lessons_done': LessonCompletion.objects.filter(user=request.user).count(),
         'lessons_total': Lesson.objects.count(),
         'achievements': closest(items),
-        'earned_count': sum(a['earned'] for a in items),
-        'achievement_total': len(items),
     })
 
 
