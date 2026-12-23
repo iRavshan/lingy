@@ -48,40 +48,12 @@
                     </div>
                 </div>
 
-                <div class="section-title">Yutuqlar</div>
+                <div class="section-title section-title-row">
+                    <span>Yutuqlar</span>
+                    <a class="section-link" href="{% url 'achievements' %}">Barçasi ({{ earned_count }}/{{ achievement_total }}) <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
                 <div class="achievements-list">
-                    <div class="achievement-item{% if first_completion %} unlocked primary{% endif %}">
-                        <div class="achievement-icon">
-                            <i class="fa-solid fa-hands-asl-interpreting"></i>
-                        </div>
-                        <div class="achievement-info">
-                            <h4>Boşlanğiç qadam</h4>
-                            <p>Birinçi darsni yakunlang</p>
-                        </div>
-                        <div class="achievement-date">{% if first_completion %}{{ first_completion.completed_at|date:'d.m.Y' }}{% else %}<i class="fa-solid fa-lock"></i>{% endif %}</div>
-                    </div>
-                    
-                    <div class="achievement-item{% if profile.longest_streak >= 3 %} unlocked{% endif %}">
-                        <div class="achievement-icon">
-                            <i class="fa-solid fa-fire"></i>
-                        </div>
-                        <div class="achievement-info">
-                            <h4>Alanga!</h4>
-                            <p>3 kun ketma-ket şuğullaning</p>
-                        </div>
-                        <div class="achievement-date"><i class="fa-solid fa-{% if profile.longest_streak >= 3 %}check{% else %}lock{% endif %}"></i></div>
-                    </div>
-
-                    <div class="achievement-item{% if course_finished %} unlocked{% endif %}">
-                        <div class="achievement-icon">
-                            <i class="fa-solid fa-certificate"></i>
-                        </div>
-                        <div class="achievement-info">
-                            <h4>UzSL asoslari</h4>
-                            <p>Kursdagi barça darslarni yakunlang</p>
-                        </div>
-                        <div class="achievement-date"><i class="fa-solid fa-{% if course_finished %}check{% else %}lock{% endif %}"></i></div>
-                    </div>
+                    {% for a in achievements %}{% include 'users/_achievement.html' with a=a %}{% endfor %}
                 </div>
             </div>
     </div>

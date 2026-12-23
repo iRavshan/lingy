@@ -346,7 +346,7 @@
         {% include 'users/auth/_social.html' with mode='signin' %}
 
         <div class="auth-footer">
-            Akkauntingiz yöqmi? <a href="{% url 'signup' %}">Röyxatdan ötiş</a>
+            Akkauntingiz yöqmi? <a href="{% url 'onboarding' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Röyxatdan ötiş</a>
         </div>
     </div>
 

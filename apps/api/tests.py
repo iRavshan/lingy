@@ -236,7 +236,7 @@ class ProgressSyncTests(ApiTestCase):
         web.force_login(User.objects.get())
         self.assertContains(web.get('/learn/'), '"total_xp": 10, "completed": ["1"], "daily_done": 1, "daily_target": 3')
         self.assertContains(web.get('/user/profile/'), '1 / 17')
-        self.assertNotContains(self.client_class().get('/learn/'), 'progress-data')
+        self.assertRedirects(self.client_class().get('/learn/'), '/user/login/?next=/learn/')
 
 
 class HeartTests(ApiTestCase):
@@ -539,7 +539,19 @@ class WebSocialLoginTests(SocialLoginTests.__mro__[1]):
         html = self.client.get('/user/login/').content.decode()
         self.assertIn('accounts.google.com/gsi/client', html)
         self.assertIn('Telegram orqali kiriş', html)
+        session = self.client.session
+        session['onboarding'] = {'purpose': 'curiosity', 'level': 'beginner', 'daily_goal': 'regular'}
+        session.save()
         self.assertIn("Telegram orqali röyxatdan ötiş", self.client.get('/user/signup/').content.decode())
+
+    def test_google_signup_after_questions_uses_answers(self):
+        self.client.post('/user/start/', {'purpose': 'professional', 'level': 'basic', 'daily_goal': 'casual'})
+        res = self.post_json('/user/auth/google/', {'credential': google_token()})
+        self.assertEqual(res.json()['redirect'], '/learn/')
+        from apps.users.models import UserProfile
+        profile = UserProfile.objects.get()
+        self.assertEqual((profile.purpose, profile.level, profile.daily_goal, profile.onboarding_completed),
+                         ('professional', 'basic', 'casual', True))
 
     def test_google_web_login_new_user_goes_to_welcome(self):
         res = self.post_json('/user/auth/google/', {'credential': google_token()})
@@ -568,3 +580,87 @@ class WebSocialLoginTests(SocialLoginTests.__mro__[1]):
         html = self.client.get('/user/login/').content.decode()
         self.assertNotIn('gsi/client', html)
         self.assertNotIn('telegramBtn', html)
+
+
+class OnboardingFlowTests(APITestCase):
+    """Questions before signup: /learn/ -> login -> questions -> signup form -> path with the daily goal."""
+    ANSWERS = {'purpose': 'deaf_family', 'level': 'beginner', 'daily_goal': 'serious'}
+
+    def test_learn_needs_login(self):
+        self.assertRedirects(self.client.get('/learn/'), '/user/login/?next=/learn/')
+
+    def test_login_links_to_questions(self):
+        self.assertContains(self.client.get('/user/login/'), 'href="/user/start/"')
+
+    def test_signup_asks_questions_first(self):
+        self.assertRedirects(self.client.get('/user/signup/?next=/learn/'), '/user/start/?next=%2Flearn%2F',
+                             fetch_redirect_response=False)
+        page = self.client.get('/user/start/')
+        for text in ('Surdo tilini nima uçun örganmoqçisiz?', 'Surdo tilini qançalik bilasiz?',
+                     'Kuniga qança vaqt ajratmoqçisiz?', 'Kunlik maqsad: 5 ta dars'):
+            self.assertContains(page, text)
+
+    def test_all_answers_needed(self):
+        res = self.client.post('/user/start/', {**self.ANSWERS, 'level': ''})
+        self.assertContains(res, 'har bir savolga javob bering')
+        self.assertNotIn('onboarding', self.client.session)
+        res = self.client.post('/user/start/', {**self.ANSWERS, 'daily_goal': 'forever'})
+        self.assertEqual(res.status_code, 200)
+
+    @mock.patch('apps.users.views.verify_turnstile', return_value=True)
+    def test_signup_saves_answers_and_daily_goal(self, _):
+        res = self.client.post('/user/start/', self.ANSWERS)
+        self.assertRedirects(res, '/user/signup/')
+        res = self.client.post('/user/signup/', {'full_name': 'Ali Valiyev', 'email': 'ali@example.com',
+                                                 'password': 'Kuchli-parol-2026', 'cf-turnstile-response': 'ok'})
+        self.assertRedirects(res, '/learn/')
+        profile = User.objects.get(email='ali@example.com').profile
+        self.assertEqual((profile.purpose, profile.level, profile.daily_goal, profile.onboarding_completed),
+                         ('deaf_family', 'beginner', 'serious', True))
+        self.assertContains(self.client.get('/learn/'), '"daily_target": 5')
+        self.assertNotIn('onboarding', self.client.session)
+
+
+class AchievementTests(ApiTestCase):
+    """Progress bars instead of locks; the profile shows the three nearest, a page shows all."""
+
+    def setUp(self):
+        super().setUp()
+        self.auth()
+        self.user = User.objects.get()
+        self.web = self.client_class()
+        self.web.force_login(self.user)
+
+    def finish(self, key):
+        self.client.post(f'/api/v1/lessons/{key}/complete/', {'correct': 4, 'total': 4}, format='json')
+
+    def test_progress_and_nearest_three(self):
+        from apps.users.achievements import achievements_for, closest
+        self.finish('1')
+        self.finish('2')
+        items = {a['key']: a for a in achievements_for(self.user, self.user.profile)}
+        self.assertTrue(items['first_step']['earned'])
+        self.assertEqual((items['curious']['value'], items['curious']['goal']), (2, 5))
+        self.assertEqual(items['graduate']['goal'], 17)
+        self.assertEqual(items['champion']['goal'], 3)
+        nearest = [a['key'] for a in closest(list(items.values()))]
+        self.assertEqual(len(nearest), 3)
+        self.assertNotIn('first_step', nearest)  # already earned
+        self.assertEqual(nearest[0], 'curious')  # 40% done
+
+    def test_profile_shows_three_with_bars_and_link(self):
+        self.finish('1')
+        html = self.web.get('/user/profile/').content.decode()
+        self.assertEqual(html.count('class="achievement-item'), 3)
+        self.assertIn('achievement-bar', html)
+        self.assertNotIn('fa-lock', html)
+        self.assertIn('href="/user/achievements/"', html)
+
+    def test_all_achievements_page(self):
+        self.finish('1')
+        html = self.web.get('/user/achievements/').content.decode()
+        self.assertEqual(html.count('class="achievement-item'), 13)
+        self.assertEqual(html.count('achievement-item is-earned'), 2)  # first lesson, and with 100%
+        self.assertIn('2 / 13 ta yutuq', html)
+        self.assertIn('img/achievements/first_step.svg', html)
+        self.assertRedirects(self.client_class().get('/user/achievements/'), '/user/login/?next=/user/achievements/')

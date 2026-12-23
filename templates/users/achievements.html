@@ -1,0 +1,15 @@
+{% extends 'learn/_base.html' %}
+{% block title %}Yutuqlar{% endblock %}
+{% block content %}
+    <div class="profile-page achievements-page">
+        <a class="back-link" href="{% url 'profile' %}"><i class="fa-solid fa-arrow-left"></i> Profil</a>
+        <div class="achievements-hero">
+            <h1>Yutuqlar</h1>
+            <p>{{ earned_count }} / {{ achievement_total }} ta yutuq qöğa kiritildi</p>
+            <div class="achievement-bar is-total"><span style="width: {% widthratio earned_count achievement_total 100 %}%"></span></div>
+        </div>
+        <div class="achievements-list is-grid">
+            {% for a in achievements %}{% include 'users/_achievement.html' with a=a %}{% endfor %}
+        </div>
+    </div>
+{% endblock %}

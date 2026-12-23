@@ -57,7 +57,7 @@
                 <a href="{% url 'dictionary' %}" class="{% if request.resolver_match.url_name == 'dictionary' %}active{% endif %}">
                     <img class="nav-pic" src="{% static 'img/nav/dictionary.svg' %}" alt=""> Luğat
                 </a>
-                <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'achievements' %}active{% endif %}">
                     <span class="nav-avatar-wrap"><img class="nav-avatar" src="{{ user_look.avatar }}" alt="">{% if user_look.status %}<img class="nav-status" src="{{ user_look.status }}" alt="">{% endif %}</span> Profil
                 </a>
                 <div class="more-menu-wrapper">
@@ -118,7 +118,7 @@
                     <img class="nav-pic" src="{% static 'img/nav/dictionary.svg' %}" alt="">
                     <span>Luğat</span>
                 </a>
-                <a href="{% url 'profile' %}" class="nav-tab {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <a href="{% url 'profile' %}" class="nav-tab {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'achievements' %}active{% endif %}">
                     <span class="nav-avatar-wrap"><img class="nav-avatar" src="{{ user_look.avatar }}" alt="">{% if user_look.status %}<img class="nav-status" src="{{ user_look.status }}" alt="">{% endif %}</span>
                     <span>Profil</span>
                 </a>

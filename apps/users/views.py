@@ -9,6 +9,7 @@ from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
+from urllib.parse import urlencode
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 from .avatars import AVATARS, STATUSES, STATUS_LABELS, avatar_key, avatar_url, status_url, user_look
@@ -51,6 +52,70 @@ def _auth_context(request, **extra):
     }
 
 
+# The three questions asked before signing up. Answers wait in the session until the account exists.
+ONBOARDING_SESSION_KEY = 'onboarding'
+ONBOARDING_ICONS = {
+    'deaf_family': '👨‍👩‍👧', 'professional': '💼', 'curiosity': '💡', 'student': '🎓', 'community': '🤝',
+    'beginner': '🌱', 'basic': '✋', 'intermediate': '🚀',
+    'casual': '☕', 'regular': '📚', 'serious': '🔥',
+}
+ONBOARDING_FIELDS = {
+    'purpose': UserProfile.PURPOSE_CHOICES,
+    'level': UserProfile.LEVEL_CHOICES,
+    'daily_goal': UserProfile.GOAL_CHOICES,
+}
+
+
+def _apply_onboarding(request, profile):
+    """Copy the answers given before signup to a new profile. True if there were any."""
+    answers = request.session.pop(ONBOARDING_SESSION_KEY, None)
+    if not isinstance(answers, dict):
+        return False
+    for field, choices in ONBOARDING_FIELDS.items():
+        if answers.get(field) in dict(choices):
+            setattr(profile, field, answers[field])
+    profile.onboarding_completed = True
+    profile.save()
+    return True
+
+
+def _with_next(request, url_name):
+    url = reverse(url_name)
+    next_url = _safe_next(request)
+    return f"{url}?{urlencode({'next': next_url})}" if next_url else url
+
+
+def onboarding_view(request):
+    """Three questions before the signup form: why, how well, and how long a day."""
+    if request.user.is_authenticated:
+        return redirect('path')
+
+    from apps.api.progress import DAILY_TARGET
+
+    if request.method == 'POST':
+        answers = {field: request.POST.get(field, '') for field in ONBOARDING_FIELDS}
+        if all(answers[field] in dict(choices) for field, choices in ONBOARDING_FIELDS.items()):
+            request.session[ONBOARDING_SESSION_KEY] = answers
+            return redirect(_with_next(request, 'signup'))
+        messages.error(request, "Iltimos, har bir savolga javob bering.")
+
+    def options(field):
+        return [
+            {'value': value, 'label': label, 'icon': ONBOARDING_ICONS.get(value, ''),
+             'target': DAILY_TARGET.get(value) if field == 'daily_goal' else None}
+            for value, label in ONBOARDING_FIELDS[field]
+        ]
+
+    saved = request.session.get(ONBOARDING_SESSION_KEY) or {}
+    return render(request, 'users/auth/onboarding.html', {
+        'purpose_options': options('purpose'),
+        'level_options': options('level'),
+        'goal_options': options('daily_goal'),
+        'saved': saved if isinstance(saved, dict) else {},
+        'next': _safe_next(request) or '',
+    })
+
+
 def _social_login(request, verify, login_with):
     """Shared JSON endpoint body for the Google / Telegram buttons on the login pages."""
     from apps.api.social import SocialAuthError
@@ -73,7 +138,9 @@ def _social_login(request, verify, login_with):
 
     login(request, user, backend='django.contrib.auth.backends.ModelBackend')
     profile, _ = UserProfile.objects.get_or_create(user=user)
-    if created or not profile.onboarding_completed:
+    if created:
+        _apply_onboarding(request, profile)  # answered on the signup page's questions
+    if not profile.onboarding_completed:
         target = reverse('welcome')
     elif next_url and url_has_allowed_host_and_scheme(
         next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
@@ -131,6 +198,9 @@ def login_view(request):
 def signup_view(request):
     if request.user.is_authenticated:
         return redirect('path')
+    # The questions come first
+    if ONBOARDING_SESSION_KEY not in request.session:
+        return redirect(_with_next(request, 'onboarding'))
 
     form_ctx = {}
 
@@ -178,12 +248,15 @@ def signup_view(request):
                 user.last_name = parts[1]
             user.save()
 
-            # Create user profile
-            UserProfile.objects.create(user=user)
+            # Create user profile with the answers to the questions asked before this form
+            profile = UserProfile.objects.create(user=user)
+            answered = _apply_onboarding(request, profile)
 
             # Log user in directly
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-            return redirect('welcome')
+            if not answered:
+                return redirect('welcome')
+            return redirect(_safe_next(request) or 'path')
 
     return render(request, 'users/auth/register.html', _auth_context(request, **form_ctx))
 
@@ -376,15 +449,29 @@ def settings_view(request):
 def profile_view(request):
     from apps.learn.models import Lesson, LessonCompletion
 
+    from .achievements import achievements_for, closest
+
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-    completions = LessonCompletion.objects.filter(user=request.user)
-    total = Lesson.objects.count()
-    done = completions.count()
+    items = achievements_for(request.user, profile)
     return render(request, 'users/profile.html', {
         'profile': profile,
         'look': user_look(request.user, profile),
-        'lessons_done': done,
-        'lessons_total': total,
-        'first_completion': completions.order_by('completed_at').first(),
-        'course_finished': total > 0 and done >= total,
+        'lessons_done': LessonCompletion.objects.filter(user=request.user).count(),
+        'lessons_total': Lesson.objects.count(),
+        'achievements': closest(items),
+        'earned_count': sum(a['earned'] for a in items),
+        'achievement_total': len(items),
+    })
+
+
+@login_required
+def achievements_view(request):
+    from .achievements import achievements_for
+
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    items = achievements_for(request.user, profile)
+    return render(request, 'users/achievements.html', {
+        'achievements': items,
+        'earned_count': sum(a['earned'] for a in items),
+        'achievement_total': len(items),
     })

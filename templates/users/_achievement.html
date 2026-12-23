@@ -1,0 +1,12 @@
+{% comment %}One achievement card: picture, name, what to do, and a progress bar. Usage: {% include 'users/_achievement.html' with a=item %}{% endcomment %}
+<div class="achievement-item{% if a.earned %} is-earned{% endif %}">
+    <img class="achievement-pic" src="{{ a.image }}" alt="" width="64" height="64" loading="lazy">
+    <div class="achievement-info">
+        <div class="achievement-head">
+            <h4>{{ a.title }}</h4>
+            <span class="achievement-count">{% if a.earned %}Qöğa kiritildi{% else %}{{ a.value }} / {{ a.goal }}{% endif %}</span>
+        </div>
+        <p>{{ a.desc }}</p>
+        <div class="achievement-bar" role="progressbar" aria-label="{{ a.title }}" aria-valuemin="0" aria-valuemax="{{ a.goal }}" aria-valuenow="{{ a.value }}"><span style="width: {{ a.percent }}%"></span></div>
+    </div>
+</div>
