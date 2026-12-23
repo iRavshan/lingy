@@ -583,7 +583,7 @@ class WebSocialLoginTests(SocialLoginTests.__mro__[1]):
 
 
 class OnboardingFlowTests(APITestCase):
-    """Questions before signup: /learn/ -> login -> questions -> signup form -> path with the daily goal."""
+    """/learn/ -> login -> questions -> /learn/ as a guest (reminded to sign up) -> signup keeps the answers."""
     ANSWERS = {'purpose': 'deaf_family', 'level': 'beginner', 'daily_goal': 'serious'}
 
     def test_learn_needs_login(self):
@@ -610,7 +610,7 @@ class OnboardingFlowTests(APITestCase):
     @mock.patch('apps.users.views.verify_turnstile', return_value=True)
     def test_signup_saves_answers_and_daily_goal(self, _):
         res = self.client.post('/user/start/', self.ANSWERS)
-        self.assertRedirects(res, '/user/signup/')
+        self.assertRedirects(res, '/learn/')
         res = self.client.post('/user/signup/', {'full_name': 'Ali Valiyev', 'email': 'ali@example.com',
                                                  'password': 'Kuchli-parol-2026', 'cf-turnstile-response': 'ok'})
         self.assertRedirects(res, '/learn/')
@@ -619,6 +619,15 @@ class OnboardingFlowTests(APITestCase):
                          ('deaf_family', 'beginner', 'serious', True))
         self.assertContains(self.client.get('/learn/'), '"daily_target": 5')
         self.assertNotIn('onboarding', self.client.session)
+
+    def test_guest_tries_path_after_questions(self):
+        self.client.post('/user/start/', self.ANSWERS)
+        page = self.client.get('/learn/')
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'Progressingiz hali saqlanmagan')
+        self.assertContains(page, 'href="/user/signup/"')
+        self.assertContains(page, '<meta name="guest-daily-target" content="5">')  # 30+ minutes a day
+        self.assertEqual(self.client.get('/user/signup/').status_code, 200)  # questions already answered
 
 
 class AchievementTests(ApiTestCase):

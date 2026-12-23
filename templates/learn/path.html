@@ -3,6 +3,19 @@
 {% block title %}Örganiş{% endblock %}
 {% block content %}
  
+    {% if not user.is_authenticated %}
+    <!-- A guest's progress lives only in this browser until they sign up -->
+    <div class="guest-save">
+        <div class="guest-save-text">
+            <strong>Progressingiz hali saqlanmagan</strong>
+            <span>Hozirça natijalaringiz faqat şu brauzerda turibdi. Ularni yöqotmaslik uçun röyxatdan öting — barçasi akkauntingizga ötkaziladi.</span>
+        </div>
+        <div class="guest-save-actions">
+            <a class="guest-save-btn" href="{% url 'signup' %}">Röyxatdan ötiş</a>
+            <a class="guest-save-link" href="{% url 'login' %}">Kiriş</a>
+        </div>
+    </div>
+    {% endif %}
     <div id="pathContent"></div>                            
 
     <!-- Lesson Popup -->

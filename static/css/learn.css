@@ -363,6 +363,33 @@ button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 /* ==========================================================================
    Learning path
    ========================================================================== */
+/* Guest reminder above the path: sign up to keep the progress */
+.guest-save {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: calc(100% - 40px);
+    max-width: 700px;
+    margin: 24px auto 0;
+    padding: 16px 20px;
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--gold) 10%, var(--bg-card));
+}
+.guest-save-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.guest-save-text strong { font: 700 1rem var(--font-heading); }
+.guest-save-text span { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; }
+.guest-save-actions { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.guest-save-btn { padding: 10px 18px; border-radius: 12px; background: linear-gradient(135deg, var(--gold), #f08a3c); color: #fff; font: 700 0.92rem var(--font-heading); text-decoration: none; white-space: nowrap; box-shadow: 0 6px 14px color-mix(in srgb, var(--gold) 30%, transparent); }
+.guest-save-btn:hover { filter: brightness(1.05); }
+.guest-save-link { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+.guest-save-link:hover { color: var(--primary); }
+@media (max-width: 600px) {
+    .guest-save { flex-direction: column; align-items: stretch; gap: 12px; width: calc(100% - 32px); margin: 16px auto 0; padding: 14px 16px; }
+    .guest-save-actions { flex-direction: row; justify-content: space-between; }
+    .guest-save-btn { flex: 1; text-align: center; }
+    .guest-save-link { padding: 0 8px; }
+}
 .unit-section { position: relative; }
 .unit-sticky-wrapper {
     position: sticky;

@@ -1,8 +1,11 @@
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import render
 
-@login_required
+
 def path_view(request):
+    # Signed in, or a guest who has answered the three questions at /user/start/
+    if not request.user.is_authenticated and 'onboarding' not in request.session:
+        return redirect_to_login(request.get_full_path())
     return render(request, 'learn/path.html')
 
 def alphabet_view(request):

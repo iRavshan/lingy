@@ -35,7 +35,14 @@ def progress_context(request):
             cache['look'] = user_look(user, profile)
         return cache['look']
 
-    return {'learn_progress': learn_progress, 'user_look': look}
+    def guest_daily_target():  # a guest's daily task, from the answer at /user/start/
+        from apps.api.progress import DAILY_TARGET, DEFAULT_DAILY_TARGET
+
+        answers = request.session.get('onboarding') if hasattr(request, 'session') else None
+        goal = answers.get('daily_goal') if isinstance(answers, dict) else None
+        return DAILY_TARGET.get(goal, DEFAULT_DAILY_TARGET)
+
+    return {'learn_progress': learn_progress, 'user_look': look, 'guest_daily_target': guest_daily_target}
 
 
 def streak_context(request):

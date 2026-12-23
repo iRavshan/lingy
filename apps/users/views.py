@@ -96,7 +96,8 @@ def onboarding_view(request):
         answers = {field: request.POST.get(field, '') for field in ONBOARDING_FIELDS}
         if all(answers[field] in dict(choices) for field, choices in ONBOARDING_FIELDS.items()):
             request.session[ONBOARDING_SESSION_KEY] = answers
-            return redirect(_with_next(request, 'signup'))
+            # Try the course first; signing up (to keep the progress) comes later
+            return redirect(_safe_next(request) or 'path')
         messages.error(request, "Iltimos, har bir savolga javob bering.")
 
     def options(field):

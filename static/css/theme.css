@@ -45,8 +45,8 @@
     --danger-shadow: #c93a3a;
 
     /* Typography */
-    --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-heading: 'Nunito', 'Rubik', system-ui, sans-serif; /* rounded, friendly headings */
+    --font-body: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     /* Effects */
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);

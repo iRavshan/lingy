@@ -15,7 +15,8 @@
  */
 (function () {
     const API = '/api/v1/';
-    const GUEST_TARGET = 3;
+    // A guest's daily task comes from the answer to "Kuniga qança vaqt ajratmoqçisiz?"
+    const GUEST_TARGET = Number(document.querySelector('meta[name="guest-daily-target"]')?.content) || 3;
     const DAILY_XP = 20;
     const MAX_HEARTS = 5;
     const REFILL_MS = 30 * 60 * 1000;
