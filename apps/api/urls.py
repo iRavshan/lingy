@@ -24,6 +24,7 @@ urlpatterns = [
     path('me/progress/', views.ProgressView.as_view(), name='progress'),
     path('me/hearts/', views.HeartsView.as_view(), name='hearts'),
     path('me/hearts/lose/', views.HeartLoseView.as_view(), name='hearts-lose'),
+    path('me/achievements/', views.AchievementsView.as_view(), name='achievements'),
     path('me/progress/import/', views.ProgressImportView.as_view(), name='progress-import'),
     path('onboarding/options/', views.OnboardingOptionsView.as_view(), name='onboarding-options'),
 

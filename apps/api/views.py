@@ -227,6 +227,19 @@ class MeView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class AchievementsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(tags=['Profil'], responses=s.AchievementSerializer(many=True),
+                   summary="Yutuqlar: har biri uçun progress (value / goal)")
+    def get(self, request):
+        from apps.users.achievements import achievements_for
+        items = achievements_for(request.user, _profile(request.user))
+        for a in items:
+            a['image'] = request.build_absolute_uri(a['image'])
+        return Response(s.AchievementSerializer(items, many=True).data)
+
+
 class OnboardingOptionsView(APIView):
     permission_classes = [AllowAny]
 

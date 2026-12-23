@@ -58,6 +58,8 @@ class UserSerializer(serializers.ModelSerializer):
     has_password = serializers.SerializerMethodField()
     providers = serializers.SerializerMethodField(help_text="Ulangan xizmatlar: google, telegram")
     telegram_username = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField(help_text="Avatar kaliti (static/img/avatars/<kalit>.svg)")
+    status = serializers.CharField(source='profile.status', help_text="Status belgisi kaliti; böş — yöq")
 
     class Meta:
         model = User
@@ -65,12 +67,16 @@ class UserSerializer(serializers.ModelSerializer):
             'id', 'email', 'full_name', 'first_name', 'last_name', 'date_joined',
             'purpose', 'level', 'daily_goal', 'onboarding_completed',
             'total_xp', 'current_streak', 'longest_streak',
-            'has_password', 'providers', 'telegram_username',
+            'has_password', 'providers', 'telegram_username', 'avatar', 'status',
         ]
         read_only_fields = fields
 
     def get_full_name(self, user) -> str:
         return user.get_full_name()
+
+    def get_avatar(self, user) -> str:
+        from apps.users.avatars import avatar_key
+        return avatar_key(user, getattr(user, 'profile', None))
 
     def get_has_password(self, user) -> bool:
         return user.has_usable_password()
@@ -207,6 +213,14 @@ class ProfileUpdateSerializer(serializers.Serializer):
     level = serializers.ChoiceField(choices=UserProfile.LEVEL_CHOICES, required=False)
     daily_goal = serializers.ChoiceField(choices=UserProfile.GOAL_CHOICES, required=False)
     onboarding_completed = serializers.BooleanField(required=False)
+    avatar = serializers.ChoiceField(choices=[], required=False)
+    status = serializers.ChoiceField(choices=[], required=False, allow_blank=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.users.avatars import AVATARS, STATUSES
+        self.fields['avatar'].choices = [(k, k) for k in AVATARS]
+        self.fields['status'].choices = STATUSES
 
     def update(self, user, validated):
         if 'full_name' in validated:
@@ -418,3 +432,14 @@ class TranslateSegmentSerializer(serializers.Serializer):
 class TranslateResultSerializer(serializers.Serializer):
     text = serializers.CharField()
     segments = TranslateSegmentSerializer(many=True)
+
+
+class AchievementSerializer(serializers.Serializer):
+    key = serializers.CharField(help_text="Rasm kaliti: static/img/achievements/<kalit>.svg")
+    title = serializers.CharField()
+    desc = serializers.CharField()
+    value = serializers.IntegerField()
+    goal = serializers.IntegerField()
+    percent = serializers.IntegerField()
+    earned = serializers.BooleanField()
+    image = serializers.CharField()

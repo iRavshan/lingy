@@ -673,3 +673,24 @@ class AchievementTests(ApiTestCase):
         self.assertIn('2 / 13 ta yutuq', html)
         self.assertIn('img/achievements/first_step.svg', html)
         self.assertRedirects(self.client_class().get('/user/achievements/'), '/user/login/?next=/user/achievements/')
+
+
+class AppProfileApiTests(ApiTestCase):
+    """The app reads and changes the avatar and status, and lists achievements."""
+
+    def test_avatar_status_and_achievements(self):
+        self.auth()
+        me = self.client.get('/api/v1/me/').json()
+        self.assertIn(me['avatar'], ['aziz', 'malika', 'nodira', 'timur', 'laylo', 'bobur', 'zilola', 'bobo'])
+        self.assertEqual(me['status'], '')
+        me = self.client.patch('/api/v1/me/', {'avatar': 'bobo', 'status': 'coffee'}, format='json').json()
+        self.assertEqual((me['avatar'], me['status']), ('bobo', 'coffee'))
+        self.assertEqual(self.client.patch('/api/v1/me/', {'status': ''}, format='json').json()['status'], '')
+        self.assertEqual(self.client.patch('/api/v1/me/', {'avatar': 'nobody'}, format='json').status_code, 400)
+
+        self.client.post('/api/v1/lessons/1/complete/', {'correct': 4, 'total': 4}, format='json')
+        items = self.client.get('/api/v1/me/achievements/').json()
+        self.assertEqual(len(items), 13)
+        first = items[0]
+        self.assertEqual((first['key'], first['earned'], first['value'], first['goal']), ('first_step', True, 1, 1))
+        self.assertTrue(first['image'].endswith('/static/img/achievements/first_step.svg'))
